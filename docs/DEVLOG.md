@@ -60,3 +60,10 @@ Newest first. Public: what was built, measured and decided. No secrets, costs, a
 - Project created from the template.
 - Scope and milestones set (docs/TASKS.md).
 - Earlier spike (reference parser plus similar-RFI finder, business-day clock) passed on a 12-RFI sample: both duplicates ranked first (0.88 and 0.75 against 0.04 or less for the rest). It gets ported in M1.
+
+## 2026-12-17: M4 started (production deploy)
+- Committed M3 (6398d96).
+- `forge deploy -e production` failed with "Manifest validation failed: Agent not allowed" (site-clock-agent). Development had accepted the same manifest. Fix: moved the agent prompt from the manifest into `app/src/prompts/agent-prompt.txt` (`prompt: resource:agent-prompts;agent-prompt.txt`), the fix suggested in the Atlassian Community. Production then deployed (production 2.0.0); development redeployed (4.3.0). Tests 10/10.
+- Added PRIVACY.md and TERMS.md (needed for the distribution page's privacy policy and terms links).
+- Video script drafted (kept outside the repo, in the event's research folder).
+- Waiting on the user: distribution details (support contact, policy links, which apps: Jira and Confluence), a public GitHub repo for those links, and a second free Atlassian site for the install test.

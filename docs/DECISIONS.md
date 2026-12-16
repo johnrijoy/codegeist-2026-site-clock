@@ -31,3 +31,6 @@ Format: date, decision, why, alternatives considered.
 - **Why:** $0 (no Forge LLM), every figure traceable to the engine, nothing sent without a person reviewing it.
 - **Decision:** the sample sets $12,000 a day in delay damages only when a project has no saved settings.
 - **Why:** money on screen for judges, without overwriting a real project's settings.
+
+## 2026-12-17: Agent prompt in a file
+The production deploy rejected the agent with an inline prompt ("Agent not allowed"); a prompt in a resource file deploys. Keep the prompt in `app/src/prompts/agent-prompt.txt`.

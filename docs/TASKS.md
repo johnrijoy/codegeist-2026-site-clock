@@ -39,6 +39,15 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 - [ ] Sample contract name is "Tower 2 main contract" in every project; fine for the demo.
 - [ ] Optional: CSV import of a Procore/Aconex RFI log ("works alongside") if M4 has time.
 
+## M4 progress
+- [x] (2026-12-17) Production deploy (prompt moved to a file; see DEVLOG)
+- [x] (2026-12-17) PRIVACY.md and TERMS.md
+- [x] (2026-12-17) Video script drafted (event folder: research/video-script.md)
+- [ ] Public GitHub repo (user's OK) so the policy links work
+- [ ] Distribution on (user fills the support contact; apps: Jira and Confluence), copy the install link
+- [ ] Second-site install test from the link (both apps; check the duplicate agent)
+- [ ] Record the video; README screenshots
+
 ## Submission checklist (HACKATHON_BRIEF.md)
 - [ ] Installation link: production deploy plus distribution on; installs and works on a judge's site; stays live to Feb 4, 2027 ACDT
 - [ ] Detailed setup steps (seed-demo button) in the description
