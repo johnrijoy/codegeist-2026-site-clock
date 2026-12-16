@@ -43,7 +43,7 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 - [x] (2026-12-17) Production deploy (prompt moved to a file; see DEVLOG)
 - [x] (2026-12-17) PRIVACY.md and TERMS.md
 - [x] (2026-12-17) Video script drafted (event folder: research/video-script.md)
-- [ ] Public GitHub repo (user's OK) so the policy links work
+- [x] (2026-12-17) Public GitHub repo: https://github.com/johnrijoy/site-clock
 - [ ] Distribution on (user fills the support contact; apps: Jira and Confluence), copy the install link
 - [ ] Second-site install test from the link (both apps; check the duplicate agent)
 - [ ] Record the video; README screenshots

@@ -67,3 +67,4 @@ Newest first. Public: what was built, measured and decided. No secrets, costs, a
 - Added PRIVACY.md and TERMS.md (needed for the distribution page's privacy policy and terms links).
 - Video script drafted (kept outside the repo, in the event's research folder).
 - Waiting on the user: distribution details (support contact, policy links, which apps: Jira and Confluence), a public GitHub repo for those links, and a second free Atlassian site for the install test.
+- Public repo created at the user's request: https://github.com/johnrijoy/site-clock (pushed main).
