@@ -2,6 +2,45 @@
 
 Newest first. Public: what was built, measured and decided. No secrets, costs, account details or private strategy.
 
+## 2026-12-16 (late night): M3 done, plus the judge-review fixes
+- **Delay events** (`src/lib/delay.js`, `src/lib/model.js`): when an unanswered RFI holds up work past its needed-by date, the project check opens a delay event. It is a work item labelled `delay-event`, linked (Relates) to the RFI and the held work. Its Due date is the notice deadline (calendar days from when the delay became apparent, with the period and clause from the contract settings), and the facts sit in its `site-clock` property. Each RFI and work-item pair opens one event only. The daily trigger and "Check now" both run the check.
+- **Notice periods checked** against public sources:
+  - AS 4000: the 28-day written claim is cl. 34.3; cl. 34.2 is the prompt notice of delay. The preset was corrected from 34.2.
+  - FIDIC 2017 Sub-Clause 20.2.1: 28 days.
+  - NEC4 cl. 61.3: eight weeks.
+  - The settings note says amendments often change these.
+- **Delay-event panel:**
+  - the notice clock (open, soon, passed or sent);
+  - "$X per day at risk", with the damages so far;
+  - what happened (the RFI and the held work);
+  - the next step (ask Rovo, or the saved draft link);
+  - "Mark notice sent" (label `notice-sent`, date in the property, a comment).
+- **Money on screen:** a "Delay damages per day" setting. "Add sample RFIs" sets it to $12,000 only if the project has no saved settings yet. Held-up work in the RFI panel shows "$X per day if this pushes out completion".
+- **Rovo agent "Site Clock"** (`rovo:agent`) with 4 actions in `src/rovo.js`:
+  - `find-similar-rfis`, `what-is-held-up` and `get-delay-notice-facts` (GET);
+  - `save-notice-draft` (CREATE).
+  - The engine computes every fact; the agent only writes the words. No LLM calls from app code.
+- **Confluence drafts** (`src/lib/notice.js`): the notice is saved as an unpublished draft page (v2 API, `status: draft`) in the project's notice space, or the first global space. If Confluence fails, it falls back to a comment on the delay event. New scopes: `read:space:confluence`, `write:page:confluence`. The app must also be installed in Confluence.
+- **Judge-review fixes:**
+  - searches now ask Jira for the app property in the same request, replacing one request per RFI;
+  - held-up work is loaded in one batched `key in (...)` query for the whole log;
+  - the log says when it's capped (500 RFIs);
+  - "Record answer" on the panel writes an "Answer:" paragraph, adds `rfi-answered` and removes `rfi-overdue`; the answer shows in its own section;
+  - the "answered before" matcher is shared by the panel and Rovo (`src/lib/match.js`).
+- **Tests in the repo:** `npm test` (Node's built-in runner), 10 tests covering:
+  - the reference parser;
+  - the duplicate match, and no match for an unrelated RFI;
+  - business and calendar days across Christmas;
+  - the AS 4000 and NEC4 notice deadlines, and the clock states;
+  - damages;
+  - ADF text;
+  - the Confluence storage format.
+- **Tested on the dev site in the new project T3.** "Add sample RFIs" created 11 items and opened delay event T3-12. The pour was needed Mon 14 Dec. Notice due Mon 11 Jan 2027 under AS 4000 cl. 34.3, 26 days left; $24,000 so far (2 days × $12,000).
+  - Asked the Site Clock agent in Rovo to "Draft the delay notice for this delay event". It wrote the notice with the correct dates, clause and RFI, using [placeholders] for names, then asked before saving.
+  - Saving: the first try fell back to a Jira comment. The cause was a query string passed into `route` (Forge's path-manipulation guard). After the fix, it saved Confluence draft page 4554753 in space ITO, linked from the event.
+  - "Mark notice sent" and "Record answer" work.
+- **Known:** with the app installed in both Jira and Confluence, Rovo lists the Site Clock agent twice (one per installation).
+
 ## 2026-12-16 (night): M2 done
 - RFI model (`src/lib/model.js`): raised date from the app's issue property (or created), due date from the reply window in business days (or a hand-set Due date), answered by label or Done status, and "holds up" from Jira's standard Blocks links; the blocked work item's Due date is its needed-by date. Slack = business days from the expected answer (due date, or today if overdue) to needed-by; states held, will be late, at risk, ok.
 - Contract settings per project in Forge storage (`@forge/kvs`): reply window, contract form (AS 4000, FIDIC 2017, NEC4, custom) with notice period and clause, public holidays. The page warns that special conditions change notice periods and that the app gives no legal advice.

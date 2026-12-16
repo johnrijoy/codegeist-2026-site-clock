@@ -6,13 +6,14 @@
  */
 import Resolver from '@forge/resolver';
 import { jira, route, searchAll, jq } from '../lib/jira';
-import { refs, similar, addBusinessDays } from '../lib/rfi';
+import { refs, addBusinessDays } from '../lib/rfi';
 import { getSettings, saveSettings, todayIn, CONTRACT_FORMS } from '../lib/settings';
 import {
-  RFI_LABEL, ANSWERED_LABEL, PROP, RFI_FIELDS, clockFor, heldFor, rfiLog, flagOverdue, questionOf, splitAnswer,
+  RFI_LABEL, ANSWERED_LABEL, DELAY_LABEL, PROP, RFI_FIELDS, clockFor, heldFor, rfiLog, checkProject, questionOf,
+  propOf, delayFacts, markNoticeSent, recordAnswer,
 } from '../lib/model';
-import { MATCH_THRESHOLD, SAMPLE_LABEL, SAMPLE_ACTIVITIES, SAMPLE_RFIS, adf } from '../lib/demo';
-import { adfToText } from '../lib/rfi';
+import { matchesFor } from '../lib/match';
+import { SAMPLE_LABEL, SAMPLE_ACTIVITIES, SAMPLE_RFIS, SAMPLE_DAMAGES_PER_DAY, adf } from '../lib/demo';
 
 const resolver = new Resolver();
 
@@ -37,38 +38,36 @@ resolver.define('getPanel', async ({ context }) => {
   const issue = await loadIssue(key);
   const f = issue.fields;
   const projectKey = f.project.key;
-  const isRfi = (f.labels || []).includes(RFI_LABEL);
-  if (!isRfi) return { key, isRfi, projectKey };
-
+  const labels = f.labels || [];
+  const isRfi = labels.includes(RFI_LABEL);
   const settings = await getSettings(projectKey);
+
+  // A delay event: its notice clock and the facts behind it.
+  if (labels.includes(DELAY_LABEL) && propOf(issue).kind === 'delay') {
+    const facts = await delayFacts(key, settings);
+    return { key, kind: 'delay', projectKey, facts, draft: propOf(issue).noticeDraft || null, damagesPerDay: settings.damagesPerDay };
+  }
+  if (!isRfi) return { key, kind: 'other', isRfi, projectKey };
+
   const today = todayIn(settings.timeZone);
-  const { question } = questionOf(issue);
-
-  // Earlier RFIs in the same project, compared question to question.
-  const others = await searchAll(
-    `project = ${jq(projectKey)} AND labels = ${jq(RFI_LABEL)} AND key != ${jq(key)} ORDER BY created DESC`,
-    ['summary', 'description', 'labels', 'status'],
-    'user',
-    300
-  );
-  const corpus = others.map((i) => {
-    const body = splitAnswer(`${i.fields.summary}\n${adfToText(i.fields.description)}`);
-    return {
-      id: i.key,
-      summary: i.fields.summary,
-      status: i.fields.status?.name,
-      answered: (i.fields.labels || []).includes(ANSWERED_LABEL) || Boolean(body.answer),
-      answer: body.answer,
-      text: body.question,
-    };
-  });
-  const matches = similar(question, corpus, 3)
-    .filter((m) => m.score >= MATCH_THRESHOLD)
-    .map(({ text: _t, ...m }) => ({ ...m, strength: m.shared.length >= 2 || m.textScore >= 0.5 ? 'High' : 'Medium' }));
-
+  const { question, answer } = questionOf(issue);
+  const matches = await matchesFor(projectKey, key, question);
   const clock = clockFor(issue, settings, today);
   const held = await heldFor(issue, clock, settings, today);
-  return { key, isRfi, projectKey, today, refs: refs(question), matches, clock, held, replyDays: settings.replyDays };
+  return {
+    key, kind: 'rfi', isRfi, projectKey, today, refs: refs(question), matches, clock, held, answer,
+    replyDays: settings.replyDays, damagesPerDay: settings.damagesPerDay,
+  };
+});
+
+/** Write the answer into the RFI and mark it answered. */
+resolver.define('recordAnswer', async ({ context, payload }) => recordAnswer(context.extension.issue.key, payload.answer));
+
+/** Record that the delay notice on this delay event was sent today. */
+resolver.define('markNoticeSent', async ({ context }) => {
+  const key = context.extension.issue.key;
+  const issue = await jira(route`/rest/api/3/issue/${key}?fields=project`);
+  return markNoticeSent(key, await getSettings(issue.fields.project.key));
 });
 
 /** Add the "rfi" label to the current work item, so Site Clock treats it as an RFI. */
@@ -98,24 +97,26 @@ resolver.define('saveSettings', async ({ context, payload }) => {
   return { projectKey, settings: await saveSettings(projectKey, payload.settings || {}) };
 });
 
-/** Run the overdue check now (the same check the daily trigger runs). */
+/** Run the project check now (the same check the daily trigger runs): overdue RFIs and new delay events. */
 resolver.define('runOverdueCheck', async ({ context }) => {
   const projectKey = await projectKeyOf(context);
-  const flagged = await flagOverdue(projectKey, await getSettings(projectKey));
-  return { flagged };
+  return checkProject(projectKey, await getSettings(projectKey));
 });
 
 /**
  * Create the sample project content in the current project, dated relative to today:
- * three scheduled activities, eight RFIs (five answered), and "blocks" links from the open RFIs to the work they
- * hold up. Does nothing if the sample is already there.
+ * three scheduled activities, eight RFIs (five answered), "blocks" links from the open RFIs to the work they
+ * hold up, and (through the project check) the delay event for the held-up pour. Does nothing if the sample is
+ * already there.
  */
 resolver.define('addSampleRfis', async ({ context }) => {
   const projectKey = await projectKeyOf(context);
   const existing = await searchAll(`project = ${jq(projectKey)} AND labels = ${jq(SAMPLE_LABEL)}`, ['summary'], 'user', 1);
   if (existing.length) return { created: 0, note: 'The sample RFIs are already in this project.' };
 
-  const settings = await getSettings(projectKey);
+  let settings = await getSettings(projectKey);
+  // A new project gets the sample contract's delay damages rate, so the money at risk shows. Saved settings stay.
+  if (!settings.saved) settings = { ...(await saveSettings(projectKey, { ...settings, damagesPerDay: SAMPLE_DAMAGES_PER_DAY })), saved: true };
   const today = todayIn(settings.timeZone);
   const bd = (n) => addBusinessDays(today, n, settings.holidays);
 
@@ -165,7 +166,9 @@ resolver.define('addSampleRfis', async ({ context }) => {
       });
     }
   }
-  return { created: acts.length + rfis.length };
+  // 4. Run the project check once, so the overdue RFI is flagged and the held-up pour opens its delay event.
+  const check = await checkProject(projectKey, settings);
+  return { created: acts.length + rfis.length + check.opened.length, opened: check.opened, flagged: check.flagged };
 });
 
 export const handler = resolver.getDefinitions();

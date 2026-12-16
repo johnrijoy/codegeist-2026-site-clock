@@ -1,20 +1,21 @@
 /**
  * Site Clock: the project page (project sidebar, "Site Clock").
  *
- * Tab 1, RFI log: every RFI in the project with its reply clock and what it holds up, the worst first.
- *   "Check overdue RFIs now" runs the same check as the daily trigger (comments once on each late RFI).
- * Tab 2, Contract settings: reply window, delay-notice period and clause, public holidays. Stored per project in
- *   Forge storage.
+ * Tab 1, RFI log: delay events with their notice clocks, then every RFI in the project with its reply clock and
+ *   what it holds up, the worst first. "Check now" runs the same check as the daily trigger (comments once on each
+ *   late RFI, and opens a delay event when an unanswered RFI holds up work past its needed-by date).
+ * Tab 2, Contract settings: reply window, delay-notice period and clause, delay damages per day, the Confluence
+ *   space for notice drafts, public holidays. Stored per project in Forge storage.
  *
  * UI Kit only; data from the resolver in src/resolvers.
  */
 import React, { useEffect, useState, useCallback } from 'react';
 import ForgeReconciler, {
   Box, Button, DynamicTable, EmptyState, HelperMessage, Inline, Label, Link, Lozenge, SectionMessage, Select,
-  Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, TextArea, Textfield,
+  Spinner, Stack, Strong, Tab, TabList, TabPanel, Tabs, Text, TextArea, Textfield,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { fmt, plural } from './format';
+import { fmt, plural, money } from './format';
 
 /** Sort order: held or late work first, then overdue, then by days left. */
 const rank = (r) => {
@@ -45,6 +46,33 @@ function HeldCell({ r }) {
           </Inline>
         );
       })}
+    </Stack>
+  );
+}
+
+function NoticeCell({ d }) {
+  if (d.state === 'sent') return <Lozenge appearance="success">notice sent</Lozenge>;
+  if (d.state === 'passed') return <Lozenge appearance="removed" isBold>deadline passed</Lozenge>;
+  return <Lozenge appearance={d.state === 'soon' ? 'removed' : 'moved'} isBold>{plural(d.left, 'day')} to give notice</Lozenge>;
+}
+
+function Delays({ delays }) {
+  if (!delays.length) return null;
+  return (
+    <Stack space="space.100">
+      <Text><Strong>Delay events</Strong>: work held up by an unanswered RFI, and the contract notice each one needs.</Text>
+      <DynamicTable
+        head={{ cells: [{ key: 'ev', content: 'Delay event' }, { key: 'clock', content: 'Notice clock' }, { key: 'due', content: 'Notice due' }, { key: 'cost', content: 'Delay damages so far' }] }}
+        rows={delays.map((d) => ({
+          key: d.key,
+          cells: [
+            { key: 'ev', content: <Stack space="space.025"><Link href={`/browse/${d.key}`}>{d.key}</Link><Text>{d.summary}</Text></Stack> },
+            { key: 'clock', content: <NoticeCell d={d} /> },
+            { key: 'due', content: <Text>{fmt(d.noticeDue)}{d.clause ? ` (${d.clause})` : ''}</Text> },
+            { key: 'cost', content: <Text>{d.exposure.rate ? `${money(d.exposure.total)} (${plural(d.daysHeld, 'day')} x ${money(d.exposure.rate)})` : '-'}</Text> },
+          ],
+        }))}
+      />
     </Stack>
   );
 }
@@ -80,6 +108,8 @@ function Log() {
   const open = rows.filter((r) => !r.answered);
   const overdue = open.filter((r) => r.left < 0);
   const holding = open.filter((r) => r.held.some((h) => ['held', 'late', 'risk'].includes(h.state)));
+  const delays = data.delays || [];
+  const pending = delays.filter((d) => d.state !== 'sent');
 
   if (!rows.length) {
     return (
@@ -97,15 +127,26 @@ function Log() {
         <Text>{plural(open.length, 'open RFI')}</Text>
         <Lozenge appearance={overdue.length ? 'removed' : 'success'} isBold>{overdue.length} overdue</Lozenge>
         <Lozenge appearance={holding.length ? 'moved' : 'success'} isBold>{holding.length} holding up work</Lozenge>
+        <Lozenge appearance={pending.length ? 'removed' : 'success'} isBold>{pending.length} notice{pending.length === 1 ? '' : 's'} to give</Lozenge>
         <Text>Today {fmt(data.today)}; {data.settings.replyDays}-business-day reply window ({data.settings.contractName})</Text>
       </Inline>
       <Inline space="space.100">
-        <Button isDisabled={busy} onClick={() => act('runOverdueCheck', (r) => (r.flagged.length ? `Commented on ${r.flagged.join(', ')} and labelled ${r.flagged.length === 1 ? 'it' : 'them'} rfi-overdue.` : 'No newly overdue RFIs. Each late RFI gets one comment.'))}>
-          Check overdue RFIs now
+        <Button isDisabled={busy} onClick={() => act('runOverdueCheck', (r) => {
+          const parts = [];
+          if (r.flagged.length) parts.push(`Flagged ${r.flagged.join(', ')} as overdue (one comment each).`);
+          if (r.opened.length) parts.push(`Opened delay event${r.opened.length === 1 ? '' : 's'} ${r.opened.join(', ')} with the notice deadline.`);
+          return parts.join(' ') || 'Nothing new: no newly overdue RFIs and no newly held-up work.';
+        })}>
+          Check now
         </Button>
         <Button appearance="subtle" onClick={load}>Refresh</Button>
       </Inline>
       {note && <SectionMessage appearance="information"><Text>{note}</Text></SectionMessage>}
+      {data.capped && (
+        <SectionMessage appearance="warning"><Text>Showing the newest {data.limit} RFIs. Older ones aren't in this log.</Text></SectionMessage>
+      )}
+      <Delays delays={delays} />
+      <Text><Strong>RFIs</Strong></Text>
       <DynamicTable
         head={{ cells: [{ key: 'rfi', content: 'RFI' }, { key: 'clock', content: 'Reply clock' }, { key: 'due', content: 'Due' }, { key: 'held', content: 'Holds up' }] }}
         rows={rows.map((r) => ({
@@ -182,6 +223,18 @@ function Settings() {
         <Box>
           <Label labelFor="noticeClause">Clause</Label>
           <Textfield id="noticeClause" value={form.noticeClause} onChange={set('noticeClause')} />
+        </Box>
+      </Inline>
+      <Inline space="space.200" shouldWrap>
+        <Box>
+          <Label labelFor="damagesPerDay">Delay damages per day ($)</Label>
+          <Textfield id="damagesPerDay" type="number" value={String(form.damagesPerDay || 0)} onChange={set('damagesPerDay')} />
+          <HelperMessage>Liquidated damages from the contract. Shows the money at risk on held-up work; 0 hides it.</HelperMessage>
+        </Box>
+        <Box>
+          <Label labelFor="noticeSpaceKey">Confluence space for notice drafts</Label>
+          <Textfield id="noticeSpaceKey" value={form.noticeSpaceKey || ''} onChange={set('noticeSpaceKey')} />
+          <HelperMessage>Space key, for example PROJ. Blank uses the first space you can see.</HelperMessage>
         </Box>
       </Inline>
       <SectionMessage appearance="warning">

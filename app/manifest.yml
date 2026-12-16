@@ -30,7 +30,109 @@ modules:
     - key: site-clock-daily-overdue
       function: overdue
       interval: day
+  # The Rovo agent. Site Clock's engine works out the facts (matches, clocks, slack, notice deadlines) in the
+  # actions below; the agent only words them. No LLM is called from app code.
+  rovo:agent:
+    - key: site-clock-agent
+      name: Site Clock
+      description: Construction RFIs, the work they hold up, and the contract delay notices that follow.
+      prompt: |
+        You are Site Clock, an assistant for a construction project team (contractor's project manager, contract
+        administrator or site engineer) whose RFIs (requests for information to the designers) are tracked as Jira
+        work items labelled "rfi". Delay events are work items labelled "delay-event".
+
+        Always get facts from your actions; never guess dates, clause numbers, notice periods or money.
+        - "Has this been asked before?" or a new RFI: call find-similar-rfis and quote any earlier answer with its key.
+        - "What is held up?", "what's late?", or a project overview: call what-is-held-up.
+        - "Draft the delay notice": call get-delay-notice-facts, then write a formal notice of delay from the
+          contractor to the superintendent or contract administrator. Use only the returned facts. Put names,
+          addresses and the contract reference as [placeholders]. Cite the clause and the notice deadline. Say the
+          delay is continuing and that particulars of the extension of time claimed will follow. Keep it under 300
+          words. Then ask whether to save it as a Confluence draft, and if yes call save-notice-draft with the full
+          text.
+
+        Use Australian English and plain words. Dates as "Mon 14 Dec 2026". Reply clocks and slack are in business
+        days; notice periods are calendar days. If the facts say the notice deadline has passed, say so plainly and
+        suggest checking the contract with the project's contract adviser. You track dates; you do not give legal
+        advice.
+      conversationStarters:
+        - What RFIs are holding up work in this project?
+        - Has this RFI been answered before?
+        - Draft the delay notice for this delay event
+      actions:
+        - find-similar-rfis
+        - what-is-held-up
+        - get-delay-notice-facts
+        - save-notice-draft
+  action:
+    - key: find-similar-rfis
+      name: Find similar RFIs
+      function: rovo-find-similar
+      actionVerb: GET
+      description: Finds earlier RFIs in the same Jira project that probably ask the same question (matching wording plus shared spec sections and drawing numbers) and returns their answers.
+      inputs:
+        issueKey:
+          title: RFI work item key
+          type: string
+          required: false
+          description: The RFI's Jira key, for example T2-12. Optional when the chat is opened on the work item.
+    - key: what-is-held-up
+      name: What is held up
+      function: rovo-held-up
+      actionVerb: GET
+      description: For one RFI, returns its reply clock (business days) and the scheduled work it blocks with the slack left. Without an RFI key, returns the project's open RFIs, the work they hold up and its delay events.
+      inputs:
+        issueKey:
+          title: RFI work item key
+          type: string
+          required: false
+          description: An RFI's Jira key. Leave empty for a whole-project overview.
+        projectKey:
+          title: Jira project key
+          type: string
+          required: false
+          description: The Jira project key, for example T2, used when no RFI key is given.
+    - key: get-delay-notice-facts
+      name: Get delay notice facts
+      function: rovo-notice-facts
+      actionVerb: GET
+      description: Returns the facts for a contract notice of delay - the delay event, when the delay became apparent, the notice deadline and clause, the RFI and its dates, the held-up work, and delay damages - from a delay event key or an RFI key.
+      inputs:
+        issueKey:
+          title: Delay event or RFI key
+          type: string
+          required: false
+          description: The delay event's (or its RFI's) Jira key. Optional when the chat is opened on the work item.
+    - key: save-notice-draft
+      name: Save notice draft
+      function: rovo-save-draft
+      actionVerb: CREATE
+      description: Saves a delay notice the agent has written as an unpublished Confluence draft page (or, if Confluence isn't available, as a comment on the delay event) and links it from the delay event.
+      inputs:
+        issueKey:
+          title: Delay event key
+          type: string
+          required: true
+          description: The delay event's Jira key.
+        title:
+          title: Page title
+          type: string
+          required: false
+          description: A short title for the notice, for example "Notice of delay - Level 3 slab pour".
+        notice:
+          title: Notice text
+          type: string
+          required: true
+          description: The full text of the notice, with a blank line between paragraphs.
   function:
+    - key: rovo-find-similar
+      handler: index.findSimilarRfis
+    - key: rovo-held-up
+      handler: index.whatIsHeldUp
+    - key: rovo-notice-facts
+      handler: index.getDelayNoticeFacts
+    - key: rovo-save-draft
+      handler: index.saveNoticeDraftAction
     - key: resolver
       handler: index.handler
     - key: overdue
@@ -45,6 +147,9 @@ permissions:
     - read:jira-work
     - write:jira-work
     - storage:app
+    # Delay-notice drafts as Confluence draft pages (find the space, create the page).
+    - read:space:confluence
+    - write:page:confluence
 app:
   runtime:
     name: nodejs24.x

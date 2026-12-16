@@ -20,3 +20,14 @@ Format: date, decision, why, alternatives considered.
   - Forge LLM calls cost money.
   - Teamwork Graph connectors are for outside data and need an admin to set them up.
   - Keeping data in Atlassian fits "Runs on Atlassian".
+
+## 2026-12-16: delay events, Rovo and Confluence (M3)
+- **Decision:** a delay event opens when an unanswered RFI's held work reaches its needed-by date. That date counts as "became aware". The notice deadline is that date plus the notice period in calendar days.
+- **Why:** it's the simplest rule a judge can check by eye. The standard forms count from awareness, in calendar days.
+- **Alternatives:** counting from the RFI due date (too early, because work may not be held yet); asking the user for the awareness date (an extra step on a judge's site). The deadline stays editable through the settings.
+- **Decision:** delay events are ordinary work items with a label and an issue property, not a custom work-item type.
+- **Why:** it works on any project with no admin setup, and Jira's own Due date, links and search all work on them.
+- **Decision:** Rovo writes the notice; the app supplies only facts and never calls an LLM. Saving is a CREATE action, so Rovo asks the user to confirm. The draft is an unpublished Confluence page, and a Jira comment if Confluence isn't available.
+- **Why:** $0 (no Forge LLM), every figure traceable to the engine, nothing sent without a person reviewing it.
+- **Decision:** the sample sets $12,000 a day in delay damages only when a project has no saved settings.
+- **Why:** money on screen for judges, without overwriting a real project's settings.

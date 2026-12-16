@@ -5,7 +5,8 @@
  * sections, discipline-prefixed drawing numbers) so a construction reader recognises them; every project detail is
  * invented. Dates are relative to the day the sample is added (in business days), so the demo always shows:
  * - five answered RFIs,
- * - RFI-019: overdue, holding up tomorrow's Level 3 slab pour,
+ * - RFI-019: overdue, and the Level 3 slab pour that needed it two business days ago is held up, so a delay event
+ *   opens with the contract's notice deadline,
  * - RFI-021: open, holding up the terrace balustrade, with slack,
  * - RFI-022: raised today, asking what RFI-004 already answered.
  */
@@ -13,12 +14,18 @@
 /** Matching threshold: an earlier RFI counts as "possibly answered before" at or above this score. */
 export const MATCH_THRESHOLD = 0.3;
 
+/**
+ * Delay damages per day for the sample contract (a typical figure for a mid-size building; the real rate comes from
+ * each contract and is set on the Contract settings tab).
+ */
+export const SAMPLE_DAMAGES_PER_DAY = 12000;
+
 /** Labels the sample uses, so it can be found again (and never added twice). */
 export const SAMPLE_LABEL = 'site-clock-sample';
 
 /** Scheduled work the RFIs hold up. `neededBy` is business days from today. */
 export const SAMPLE_ACTIVITIES = [
-  { id: 'pour', summary: 'Level 3 slab pour (zone B)', neededBy: 1 },
+  { id: 'pour', summary: 'Level 3 slab pour (zone B)', neededBy: -2 },
   { id: 'balustrade', summary: 'Level 5 terrace balustrade install', neededBy: 8 },
   { id: 'doors', summary: 'Door hardware order, Level 3', neededBy: 12 },
 ];
