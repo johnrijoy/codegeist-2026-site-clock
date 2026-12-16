@@ -22,4 +22,4 @@ The Site Clock Rovo agent runs inside Atlassian Rovo. The app's own code calls n
 Uninstalling the app removes its app storage. Work items, comments, properties and Confluence pages it created stay in your site until you delete them.
 
 ## Contact
-Open an issue at https://github.com/johnrijoy/site-clock/issues.
+Open an issue at https://github.com/johnrijoy/codegeist-2026-site-clock/issues.
