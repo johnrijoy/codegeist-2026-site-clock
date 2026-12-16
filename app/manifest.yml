@@ -1,4 +1,5 @@
 modules:
+  # The RFI view in the main column of a work item (added from the work item's app menu).
   jira:issuePanel:
     - key: site-clock-rfi-panel
       resource: main
@@ -7,16 +8,43 @@ modules:
       render: native
       title: Site Clock
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  # The same view in the right-hand details column, shown on every work item without being added by hand.
+  jira:issueContext:
+    - key: site-clock-rfi-context
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Site Clock
+      label: Site Clock
+  # The project page: RFI log and contract settings.
+  jira:projectPage:
+    - key: site-clock-project-page
+      resource: project
+      resolver:
+        function: resolver
+      render: native
+      title: Site Clock
+  # The daily overdue check.
+  scheduledTrigger:
+    - key: site-clock-daily-overdue
+      function: overdue
+      interval: day
   function:
     - key: resolver
       handler: index.handler
+    - key: overdue
+      handler: index.overdueCheck
 resources:
   - key: main
     path: src/frontend/index.jsx
+  - key: project
+    path: src/frontend/project.jsx
 permissions:
   scopes:
     - read:jira-work
     - write:jira-work
+    - storage:app
 app:
   runtime:
     name: nodejs24.x

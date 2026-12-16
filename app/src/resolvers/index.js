@@ -1,68 +1,57 @@
 /**
- * Site Clock: backend functions the issue panel calls with invoke().
+ * Site Clock: backend functions the panel and the project page call with invoke().
  *
- * All Jira calls use asUser(), so Jira itself checks that the person looking at the panel may see (or create)
- * the work items involved. Nothing leaves Atlassian: no external services, no LLM calls.
+ * All Jira calls here run as the signed-in user, so Jira checks they may see or change the work items involved.
+ * Nothing leaves Atlassian: no external services, no LLM calls.
  */
 import Resolver from '@forge/resolver';
-import api, { route } from '@forge/api';
-import { refs, similar, addBusinessDays, businessDaysBetween, adfToText } from '../lib/rfi';
-import { DEFAULTS, RFI_LABEL, ANSWERED_LABEL, SAMPLE_RFIS, adf } from '../lib/demo';
+import { jira, route, searchAll, jq } from '../lib/jira';
+import { refs, similar, addBusinessDays } from '../lib/rfi';
+import { getSettings, saveSettings, todayIn, CONTRACT_FORMS } from '../lib/settings';
+import {
+  RFI_LABEL, ANSWERED_LABEL, PROP, RFI_FIELDS, clockFor, heldFor, rfiLog, flagOverdue, questionOf, splitAnswer,
+} from '../lib/model';
+import { MATCH_THRESHOLD, SAMPLE_LABEL, SAMPLE_ACTIVITIES, SAMPLE_RFIS, adf } from '../lib/demo';
+import { adfToText } from '../lib/rfi';
 
 const resolver = new Resolver();
 
-/** Call the Jira REST API as the current user and return parsed JSON, throwing a readable error on failure. */
-async function jira(path, options = {}) {
-  const res = await api.asUser().requestJira(path, {
-    ...options,
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(options.headers || {}) },
-  });
-  if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`Jira ${res.status}: ${body.slice(0, 300)}`);
-  }
-  return res.status === 204 ? null : res.json();
+/** The Jira project key for wherever the UI is shown (an issue view or a project page). */
+async function projectKeyOf(context) {
+  if (context.extension.project?.key) return context.extension.project.key;
+  const issue = await jira(route`/rest/api/3/issue/${context.extension.issue.key}?fields=project`);
+  return issue.fields.project.key;
 }
 
-/** Split a description into the question and, if present, the answer (the text after an "Answer:" line). */
-function splitAnswer(text) {
-  const i = text.search(/^\s*answer\s*:/im);
-  if (i < 0) return { question: text.trim(), answer: null };
-  return { question: text.slice(0, i).trim(), answer: text.slice(i).replace(/^\s*answer\s*:\s*/i, '').trim() };
-}
-
-/** Today's date (YYYY-MM-DD) in Adelaide, the demo project's time zone. */
-function today() {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Adelaide' }).format(new Date());
+/** One issue with the fields and app property Site Clock needs. */
+async function loadIssue(key) {
+  return jira(route`/rest/api/3/issue/${key}?fields=${RFI_FIELDS.join(',')}&properties=${PROP}`);
 }
 
 /**
- * Everything the issue panel shows for one work item:
- * - whether it is an RFI (has the "rfi" label)
- * - spec and drawing references found in its text
- * - earlier RFIs in the same project that probably ask the same question, with their answers
- * - the reply clock: due date in business days and how many business days are left
+ * Everything the issue panel shows for one work item: whether it is an RFI, the references in its question,
+ * earlier RFIs that probably ask the same thing (with their answers), the reply clock and what it holds up.
  */
 resolver.define('getPanel', async ({ context }) => {
   const key = context.extension.issue.key;
-  const issue = await jira(route`/rest/api/3/issue/${key}?fields=summary,description,labels,created,duedate,project,status`);
+  const issue = await loadIssue(key);
   const f = issue.fields;
+  const projectKey = f.project.key;
   const isRfi = (f.labels || []).includes(RFI_LABEL);
-  const text = `${f.summary}\n${adfToText(f.description)}`;
-  const { question } = splitAnswer(text);
+  if (!isRfi) return { key, isRfi, projectKey };
 
-  if (!isRfi) return { key, isRfi, projectKey: f.project.key };
+  const settings = await getSettings(projectKey);
+  const today = todayIn(settings.timeZone);
+  const { question } = questionOf(issue);
 
-  // Other RFIs in the same project (newest first). 100 is plenty for a demo; M2 pages through more.
-  const search = await jira(route`/rest/api/3/search/jql`, {
-    method: 'POST',
-    body: JSON.stringify({
-      jql: `project = "${f.project.key}" AND labels = "${RFI_LABEL}" AND key != "${key}" ORDER BY created DESC`,
-      fields: ['summary', 'description', 'labels', 'status', 'created'],
-      maxResults: 100,
-    }),
-  });
-  const corpus = (search.issues || []).map((i) => {
+  // Earlier RFIs in the same project, compared question to question.
+  const others = await searchAll(
+    `project = ${jq(projectKey)} AND labels = ${jq(RFI_LABEL)} AND key != ${jq(key)} ORDER BY created DESC`,
+    ['summary', 'description', 'labels', 'status'],
+    'user',
+    300
+  );
+  const corpus = others.map((i) => {
     const body = splitAnswer(`${i.fields.summary}\n${adfToText(i.fields.description)}`);
     return {
       id: i.key,
@@ -70,70 +59,113 @@ resolver.define('getPanel', async ({ context }) => {
       status: i.fields.status?.name,
       answered: (i.fields.labels || []).includes(ANSWERED_LABEL) || Boolean(body.answer),
       answer: body.answer,
-      text: body.question, // compare questions with questions, not with answers
+      text: body.question,
     };
   });
   const matches = similar(question, corpus, 3)
-    .filter((m) => m.score >= DEFAULTS.matchThreshold)
-    .map(({ text: _t, ...m }) => m);
+    .filter((m) => m.score >= MATCH_THRESHOLD)
+    .map(({ text: _t, ...m }) => ({ ...m, strength: m.shared.length >= 2 || m.textScore >= 0.5 ? 'High' : 'Medium' }));
 
-  // Reply clock: from the date the RFI was raised, plus the contract's reply window in business days.
-  const raised = f.created.slice(0, 10);
-  const due = f.duedate || addBusinessDays(raised, DEFAULTS.replyDays, DEFAULTS.holidays);
-  const left = businessDaysBetween(today(), due, DEFAULTS.holidays);
-  const answered = (f.labels || []).includes(ANSWERED_LABEL);
-
-  return {
-    key,
-    isRfi,
-    projectKey: f.project.key,
-    refs: refs(question),
-    matches,
-    clock: { raised, due, left, replyDays: DEFAULTS.replyDays, answered, dueFromField: Boolean(f.duedate) },
-  };
+  const clock = clockFor(issue, settings, today);
+  const held = await heldFor(issue, clock, settings, today);
+  return { key, isRfi, projectKey, today, refs: refs(question), matches, clock, held, replyDays: settings.replyDays };
 });
 
 /** Add the "rfi" label to the current work item, so Site Clock treats it as an RFI. */
 resolver.define('markAsRfi', async ({ context }) => {
-  const key = context.extension.issue.key;
-  await jira(route`/rest/api/3/issue/${key}`, {
+  await jira(route`/rest/api/3/issue/${context.extension.issue.key}`, {
     method: 'PUT',
     body: JSON.stringify({ update: { labels: [{ add: RFI_LABEL }] } }),
   });
   return { ok: true };
 });
 
+/** The RFI log for the project page. */
+resolver.define('getLog', async ({ context }) => {
+  const projectKey = await projectKeyOf(context);
+  const settings = await getSettings(projectKey);
+  const log = await rfiLog(projectKey, settings);
+  return { projectKey, settings, ...log };
+});
+
+resolver.define('getSettings', async ({ context }) => {
+  const projectKey = await projectKeyOf(context);
+  return { projectKey, settings: await getSettings(projectKey), forms: CONTRACT_FORMS };
+});
+
+resolver.define('saveSettings', async ({ context, payload }) => {
+  const projectKey = await projectKeyOf(context);
+  return { projectKey, settings: await saveSettings(projectKey, payload.settings || {}) };
+});
+
+/** Run the overdue check now (the same check the daily trigger runs). */
+resolver.define('runOverdueCheck', async ({ context }) => {
+  const projectKey = await projectKeyOf(context);
+  const flagged = await flagOverdue(projectKey, await getSettings(projectKey));
+  return { flagged };
+});
+
 /**
- * Create the sample RFI log in the current project, so a judge sees the app working on a fresh site.
- * Uses the project's "Task" type (or its first standard type). Skips if sample RFIs already exist.
+ * Create the sample project content in the current project, dated relative to today:
+ * three scheduled activities, eight RFIs (five answered), and "blocks" links from the open RFIs to the work they
+ * hold up. Does nothing if the sample is already there.
  */
 resolver.define('addSampleRfis', async ({ context }) => {
-  const key = context.extension.issue.key;
-  const issue = await jira(route`/rest/api/3/issue/${key}?fields=project`);
-  const projectKey = issue.fields.project.key;
+  const projectKey = await projectKeyOf(context);
+  const existing = await searchAll(`project = ${jq(projectKey)} AND labels = ${jq(SAMPLE_LABEL)}`, ['summary'], 'user', 1);
+  if (existing.length) return { created: 0, note: 'The sample RFIs are already in this project.' };
 
-  const existing = await jira(route`/rest/api/3/search/jql`, {
-    method: 'POST',
-    body: JSON.stringify({ jql: `project = "${projectKey}" AND labels = "site-clock-sample"`, fields: ['summary'], maxResults: 1 }),
-  });
-  if ((existing.issues || []).length) return { created: 0, note: 'Sample RFIs are already in this project.' };
+  const settings = await getSettings(projectKey);
+  const today = todayIn(settings.timeZone);
+  const bd = (n) => addBusinessDays(today, n, settings.holidays);
 
   const project = await jira(route`/rest/api/3/project/${projectKey}`);
   const types = (project.issueTypes || []).filter((t) => !t.subtask);
   const type = types.find((t) => t.name === 'Task') || types[0];
-  if (!type) throw new Error('This project has no standard work-item type to create RFIs with.');
+  if (!type) throw new Error('This project has no standard work-item type to create sample items with.');
 
-  const issueUpdates = SAMPLE_RFIS.map((r) => ({
-    fields: {
-      project: { key: projectKey },
-      issuetype: { id: type.id },
-      summary: r.summary,
-      description: adf([r.question, r.answer ? `Answer: ${r.answer}` : null]),
-      labels: [RFI_LABEL, 'site-clock-sample', ...(r.answer ? [ANSWERED_LABEL] : [])],
-    },
-  }));
-  const result = await jira(route`/rest/api/3/issue/bulk`, { method: 'POST', body: JSON.stringify({ issueUpdates }) });
-  return { created: (result.issues || []).length, errors: (result.errors || []).length };
+  const bulk = async (issueUpdates) =>
+    (await jira(route`/rest/api/3/issue/bulk`, { method: 'POST', body: JSON.stringify({ issueUpdates }) })).issues || [];
+
+  // 1. The scheduled work. Its Due date is when the work needs the RFI answered.
+  const acts = await bulk(
+    SAMPLE_ACTIVITIES.map((a) => ({
+      fields: {
+        project: { key: projectKey }, issuetype: { id: type.id }, summary: a.summary, duedate: bd(a.neededBy),
+        labels: [SAMPLE_LABEL, 'activity'],
+      },
+    }))
+  );
+  const actKey = Object.fromEntries(SAMPLE_ACTIVITIES.map((a, i) => [a.id, acts[i]?.key]));
+
+  // 2. The RFIs, back-dated through the app property; the Due date shows the reply clock's date.
+  const rfis = await bulk(
+    SAMPLE_RFIS.map((r) => ({
+      fields: {
+        project: { key: projectKey }, issuetype: { id: type.id }, summary: r.summary,
+        description: adf([r.question, r.answer ? `Answer: ${r.answer}` : null]),
+        duedate: addBusinessDays(bd(r.raised), settings.replyDays, settings.holidays),
+        labels: [RFI_LABEL, SAMPLE_LABEL, ...(r.answer ? [ANSWERED_LABEL] : [])],
+      },
+    }))
+  );
+
+  // 3. Raised dates, and "RFI blocks activity" links.
+  for (const [i, r] of SAMPLE_RFIS.entries()) {
+    const key = rfis[i]?.key;
+    if (!key) continue;
+    await jira(route`/rest/api/3/issue/${key}/properties/${PROP}`, {
+      method: 'PUT',
+      body: JSON.stringify({ raised: bd(r.raised), dueSetByApp: true }),
+    });
+    if (r.blocks && actKey[r.blocks]) {
+      await jira(route`/rest/api/3/issueLink`, {
+        method: 'POST',
+        body: JSON.stringify({ type: { name: 'Blocks' }, outwardIssue: { key: actKey[r.blocks] }, inwardIssue: { key } }),
+      });
+    }
+  }
+  return { created: acts.length + rfis.length };
 });
 
 export const handler = resolver.getDefinitions();

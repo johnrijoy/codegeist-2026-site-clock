@@ -13,8 +13,9 @@
 
 // MasterFormat section: two-digit division, then two pairs of digits, optional ".nn" suffix.
 const SPEC = /\b(?:section\s*)?(\d{2})[\s.]?(\d{2})[\s.]?(\d{2})(?:\.(\d{2}))?\b/gi;
-// Drawing number: discipline letter(s), optional dash or space, sheet number, e.g. A-301, S2.01, M-101.
-const DWG = /\b([ACEFGLMPS]|FP|ID)[-\s]?(\d{1,2})[.-]?(\d{2,3})\b/g;
+// Drawing number: discipline letter(s) (A architectural, S structural, M mechanical, E electrical, H hydraulic, ...),
+// optional dash or space, sheet number, e.g. A-301, S2.01, M-101, H-301.
+const DWG = /\b([ACEFGHLMPST]|FP|ID)[-\s]?(\d{1,2})[.-]?(\d{2,3})\b/g;
 
 /** Extract spec-section and drawing references from text. Returns { spec: [...], dwg: [...] }. */
 export function refs(text = '') {
@@ -101,15 +102,25 @@ function isBusinessDay(d, holidays) {
   return wd !== 0 && wd !== 6 && !holidays.has(iso(d));
 }
 
-/** The date `n` business days after `start` (an ISO date or Date). Returns an ISO date. */
+/**
+ * The date `n` business days after `start` (an ISO date), or before it when `n` is negative. Returns an ISO date.
+ */
 export function addBusinessDays(start, n, holidays = []) {
   const hol = new Set(holidays);
   const d = new Date(`${String(start).slice(0, 10)}T00:00:00Z`);
-  let left = n;
+  const step = n < 0 ? -1 : 1;
+  let left = Math.abs(n);
   while (left > 0) {
-    d.setUTCDate(d.getUTCDate() + 1);
+    d.setUTCDate(d.getUTCDate() + step);
     if (isBusinessDay(d, hol)) left -= 1;
   }
+  return iso(d);
+}
+
+/** The date `n` calendar days after `start` (an ISO date). Contract notice periods are usually calendar days. */
+export function addCalendarDays(start, n) {
+  const d = new Date(`${String(start).slice(0, 10)}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
   return iso(d);
 }
 

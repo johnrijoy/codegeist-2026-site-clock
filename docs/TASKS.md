@@ -10,7 +10,7 @@ Budget: about 24 build hours (4+ h/day). Track: Apps for Specialized Industries.
 
 ## Milestones (ACDT)
 - [x] **M1 (done Wed Dec 16): the risky part works.** Hello-world deployed to the dev site. RFI work-item type plus an issue panel showing parsed spec and drawing references and "possibly answered in RFI-xxx" (port `research/spikes/rfi_parse.mjs`).
-- [ ] **M2 Fri Dec 18: clocks.** Reply clock in business days with holidays (from a Contract settings page). Daily scheduled trigger: overdue flag plus comment. "Holding <activity>" via Jira "blocks" links, with the activity's dates.
+- [x] **M2 (done Wed Dec 16): clocks.** Reply clock in business days with holidays (from a Contract settings page). Daily scheduled trigger: overdue flag plus comment. "Holding <activity>" via Jira "blocks" links, with the activity's dates.
 - [ ] **M3 Sun Dec 20: the chain end to end.** Overdue RFI plus slipped activity opens a Delay Event with its notice deadline (clause and days from settings). Rovo agent "Site Clock" with actions: findSimilarRfis, whatIsHeldUp, draftDelayNotice (facts from the app, Rovo writes, saved as a Confluence draft). Seed-demo button (Tower 2 project, 12 RFIs, 6 activities, contract page). First Devpost draft saved.
 - [ ] **M4 Mon Dec 21 – Tue Dec 22: ship.** Project overview page, empty states, a second-site install test, video (under 5 min), write-up, install link (production deploy, distribution on). Submit by Tue 20:00.
 
@@ -25,9 +25,11 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 - (none yet)
 
 ## Found while building
-- [ ] The issue panel has to be added by hand on each work item (app menu, then Site Clock). Show it automatically on RFIs: try `jira:issueContext` (always in the side panel) or an issue glance, keep the panel for the full view.
-- [ ] Match % is capped at 100 (score above 1 when refs are shared); show it as High / Medium instead.
-- [ ] Use Node 24 runtime (the template's nodejs26.x is rejected by CLI 14.2).
+- [x] Panel shown automatically: `jira:issueContext` (Apps section of the side panel) on every work item.
+- [ ] Polish: a glance or badge that shows "2 days overdue" without expanding the side panel.
+- [x] Match strength shown as High / Medium.
+- [x] Node 24 runtime (the template's nodejs26.x is rejected by CLI 14.2).
+- [ ] "Check overdue RFIs now" comments as the clicking user; the daily trigger comments as the app. Fine, but say so in the README.
 
 ## Submission checklist (HACKATHON_BRIEF.md)
 - [ ] Installation link: production deploy plus distribution on; installs and works on a judge's site; stays live to Feb 4, 2027 ACDT
