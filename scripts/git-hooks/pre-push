@@ -1,0 +1,16 @@
+#!/bin/sh
+# Second line of defence: scan every commit being pushed (catches commits made with --no-verify).
+root="$(git rev-parse --show-toplevel)"
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  if [ "$remote_sha" = "$zero" ]; then
+    commits=$(git rev-list "$local_sha" --not --remotes)
+  else
+    commits=$(git rev-list "$remote_sha..$local_sha")
+  fi
+  for c in $commits; do
+    sh "$root/scripts/check-secrets.sh" "$c" || { echo "Push refused: commit $c contains secrets."; exit 1; }
+  done
+done
+exit 0

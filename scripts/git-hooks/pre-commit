@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuse commits that contain secrets or secret files.
+exec sh "$(git rev-parse --show-toplevel)/scripts/check-secrets.sh" --staged
