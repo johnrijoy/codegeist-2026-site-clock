@@ -54,6 +54,6 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 - [ ] Video under 5 min, public on YouTube, shows it working in Jira and Confluence, no copyrighted music
 - [ ] Text: features, plus how it meets the tech requirement (Forge plus Jira, Confluence, Rovo)
 - [ ] Category: Specialized Industries; bonus: Rovo agents (and MCP if built)
-- [ ] Public repo with LICENSE (optional, recommended)
-- [ ] No secrets in git history
+- [x] (2026-12-17) Public repo with LICENSE: github.com/johnrijoy/codegeist-2026-site-clock
+- [x] (2026-12-17) No secrets in git history (scanned)
 - [x] Submission text drafted (event folder: research/submission-draft.md), first version 2026-12-16
