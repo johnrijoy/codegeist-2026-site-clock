@@ -29,6 +29,13 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 - [x] "Record answer" button; the answer in its own panel section
 - [ ] Pitch: name the audience (consultants, owner's PMs, fit-out contractors on Jira); "works alongside Procore/Aconex" (in the submission draft; check in the video)
 
+## Next cycle (from the judge review, 2026-12-18)
+- [ ] Clean install from the link on a second site (Jira-only and Jira+Confluence; fallback; duplicate agent)
+- [ ] Chain strip at the top of the RFI and delay-event panels
+- [ ] README screenshots (4) + "installs from the link" line
+- [ ] Record the video (cold open with money; audience line; "during construction, before handover")
+- [ ] Optional: about 15 more engine tests + 1,000-RFI timing line in the README
+
 ## Found while building
 - [x] Panel shown automatically: `jira:issueContext` (Apps section of the side panel) on every work item.
 - [ ] Polish: a glance or badge that shows "2 days overdue" without expanding the side panel.
