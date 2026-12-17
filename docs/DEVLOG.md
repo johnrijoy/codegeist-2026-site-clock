@@ -69,3 +69,4 @@ Newest first. Public: what was built, measured and decided. No secrets, costs, a
 - Waiting on the user: distribution details (support contact, policy links, which apps: Jira and Confluence), a public GitHub repo for those links, and a second free Atlassian site for the install test.
 - Public repo created at the user's request: https://github.com/johnrijoy/codegeist-2026-site-clock (pushed main).
 - Repo renamed to codegeist-2026-site-clock at the user's request.
+- Distribution turned on at the user's request: sharing with anyone, Jira and Confluence; support contact = repo Issues page; personal data: No. Install link generated.

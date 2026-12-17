@@ -44,7 +44,7 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 - [x] (2026-12-17) PRIVACY.md and TERMS.md
 - [x] (2026-12-17) Video script drafted (event folder: research/video-script.md)
 - [x] (2026-12-17) Public GitHub repo: https://github.com/johnrijoy/codegeist-2026-site-clock
-- [ ] Distribution on (user fills the support contact; apps: Jira and Confluence), copy the install link
+- [x] (2026-12-17) Distribution on (sharing with anyone; Jira + Confluence); link in the event folder research/install-link.txt and the submission draft
 - [ ] Second-site install test from the link (both apps; check the duplicate agent)
 - [ ] Record the video; README screenshots
 
