@@ -39,11 +39,20 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 ## From the rival teardown (2026-12-19; event folder research/rival-teardown-2026-12-19.md)
 - [x] (2026-12-19) Status lozenge on the side panel (issueContext dynamicProperties)
 - [x] (2026-12-19) rovo:mcp for the 4 actions, in development and production (production 2.2.0)
-- [ ] mcp/skill.md (how an MCP client should use the 4 tools)
+- [x] (2026-12-19) mcp/skill.md (how an MCP client should use the 4 tools)
 - [x] (2026-12-19) JQL index (jira:entityProperty) + RFI state in the property (checked: siteClockState = holding)
-- [ ] README for judges: start here, who computes what, real vs sample, comparison, status, quality evidence, screenshot grid
+- [x] (2026-12-19) README for judges: start here, screenshot grid, why-not, JQL and MCP
 - [ ] Optional: about 20 golden date tests computed with Python
 - [ ] Optional: workflow validator "delay notice still owed"
+
+## Plan to submission, fitted to the usage limit (set 2026-12-19)
+The weekly limit was 81% used on Sat Dec 19 and resets Sun Dec 20 23:30 ACDT. Before the reset, essentials only; after it, the freeze work.
+- [x] Sat: README for judges, MCP guide, video script and submission draft updated for the new screens
+- [ ] Sun (you): create a second Atlassian site, open the install link, install in Jira (+ Confluence). Check: Site Clock page, Add sample project, panels, Rovo agent (listed once or twice?)
+- [ ] Mon morning (after the reset): switch the dev site to the production install (uninstall development, install production) so the video has no DEV badges; final QA on a fresh project (4k); fix only what breaks
+- [ ] Mon by 16:00: freeze. Then you record the video on a fresh project (script: event folder research/video-script.md), upload to YouTube (Public or Unlisted)
+- [ ] Tue: gallery images (the 3 README screenshots), paste the submission (research/submission-draft.md), you submit by 20:00 ACDT
+- Cut unless time is left after Mon QA: G1 spec check, G2, 4e, 4f, 4h/4i beyond fixes, golden tests, validator, remove-sample button
 
 ## Game-changers and polish (2026-12-19; event folder research/m4-plan-2026-12-19.md). Feature freeze Mon Dec 21 16:00 ACDT
 - [x] (2026-12-19) G3 Money meter on the project page + Needs action list (ranked: notices, then held work, then overdue)
