@@ -47,16 +47,17 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 
 ## Plan to submission, fitted to the usage limit (set 2026-12-19)
 The weekly limit was 81% used on Sat Dec 19 and resets Sun Dec 20 23:30 ACDT. Before the reset, essentials only; after it, the freeze work.
+- [x] Sat: G1 spec check built and deployed (fitted in the Saturday budget)
 - [x] Sat: README for judges, MCP guide, video script and submission draft updated for the new screens
 - [ ] Sun (you): create a second Atlassian site, open the install link, install in Jira (+ Confluence). Check: Site Clock page, Add sample project, panels, Rovo agent (listed once or twice?)
 - [ ] Mon morning (after the reset): switch the dev site to the production install (uninstall development, install production) so the video has no DEV badges; final QA on a fresh project (4k); fix only what breaks
 - [ ] Mon by 16:00: freeze. Then you record the video on a fresh project (script: event folder research/video-script.md), upload to YouTube (Public or Unlisted)
 - [ ] Tue: gallery images (the 3 README screenshots), paste the submission (research/submission-draft.md), you submit by 20:00 ACDT
-- Cut unless time is left after Mon QA: G1 spec check, G2, 4e, 4f, 4h/4i beyond fixes, golden tests, validator, remove-sample button
+- Cut unless time is left after Mon QA: G2, 4e, 4f, 4h/4i beyond fixes, golden tests, validator, remove-sample button
 
 ## Game-changers and polish (2026-12-19; event folder research/m4-plan-2026-12-19.md). Feature freeze Mon Dec 21 16:00 ACDT
 - [x] (2026-12-19) G3 Money meter on the project page + Needs action list (ranked: notices, then held work, then overdue)
-- [ ] G1 Spec check: sample spec page in Confluence; panel and agent cite "probably answered in Spec §"
+- [x] (2026-12-19) G1 Spec check: sample spec page in Confluence; panel and agent cite the clause (production 3.0.0)
 - [ ] Optional: G2 claim-ready delay record (Confluence page per delay event)
 - [x] (2026-12-19) Polish 4a: own icon (panel, project page) + tagline in the app. Still to use the tagline in README, Devpost, video; agent icon not allowed (lint)
 - [x] (2026-12-19) Polish 4b: chain tracker (ProgressTracker), headline line, fixed section order, one primary button, confirm modal, tooltips on jargon

@@ -187,7 +187,7 @@ function Log() {
       <EmptyState
         header="Track RFIs and the delays they cause"
         description='Site Clock starts a reply clock on every RFI, shows the work each one holds up, and when a late answer holds up work, opens a delay event with the contract notice deadline. Label a work item "rfi" to start, or add the sample project (Tower 3, Adelaide CBD) to see the whole story in one click.'
-        primaryAction={<Button appearance="primary" isDisabled={busy} onClick={() => act('addSampleRfis', (r) => r.note || `Added the sample project: ${r.created} work items.`)}>Add sample project</Button>}
+        primaryAction={<Button appearance="primary" isDisabled={busy} onClick={() => act('addSampleRfis', (r) => r.note || `Added the sample project: ${r.created} work items${r.spec ? `, and the spec page "${r.spec.title}" in Confluence` : ''}.`)}>Add sample project</Button>}
       />
     );
   }

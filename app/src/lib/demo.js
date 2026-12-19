@@ -92,6 +92,36 @@ export const SAMPLE_RFIS = [
 ];
 
 /** A minimal Atlassian Document Format document with one paragraph per line of text. */
+/** A short extract of the project specification, saved to Confluence with the sample so the spec check has something to find. */
+export const SAMPLE_SPEC_TITLE = 'Tower 3 specification extract (sample)';
+export const SAMPLE_SPEC = [
+  ['03 30 00 Cast-in-place concrete', [
+    '3.2 Pour approval. Give the superintendent 24 hours notice before each pour, with the pre-pour checklist signed by the formwork and reinforcement subcontractors.',
+  ]],
+  ['05 52 00 Metal railings and balustrades', [
+    '2.1 Material. Stainless steel posts and handrails, grade 316, with toughened laminated glass infill panels.',
+    '2.3 Height. Terrace balustrade height: 1000 mm minimum above finished floor, or above the top of any planter, fixed seat or other climbable element within 500 mm of the balustrade (NCC Volume One D3D17). Where planters stand against the terrace balustrade, raise the balustrade to keep 1000 mm above the planter top.',
+  ]],
+  ['07 14 16 Fluid-applied waterproofing', [
+    '2.1 System. Podium and terrace waterproofing: fluid-applied polyurethane membrane, two coats, with a 10-year warranty.',
+  ]],
+  ['08 71 00 Door hardware', [
+    '1.4 Leaf sizes. The door hardware schedule governs door leaf sizes; the architectural plans show clear openings only.',
+  ]],
+  ['09 21 16 Gypsum board assemblies', [
+    '2.2 Fire-rated walls. Corridor walls: FRL 90/90/90 gypsum board systems, tested to AS 1530.4.',
+  ]],
+];
+
+/** The sample spec as Confluence storage format. */
+export function sampleSpecStorage() {
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return [
+    '<p><em>Fictional extract for the Site Clock sample project. Site Clock checks open RFIs against pages like this one.</em></p>',
+    ...SAMPLE_SPEC.map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map((p) => `<p>${esc(p)}</p>`).join('')}`),
+  ].join('');
+}
+
 export function adf(lines) {
   return {
     type: 'doc',

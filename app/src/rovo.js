@@ -14,6 +14,7 @@ import {
   PROP, RFI_FIELDS, RFI_LABEL, DELAY_LABEL, propOf, clockFor, heldFor, questionOf, rfiLog, delayFacts,
 } from './lib/model';
 import { matchesFor } from './lib/match';
+import { specFor } from './lib/spec';
 import { saveNoticeDraft } from './lib/notice';
 
 const keyFrom = (p) => String(p?.issueKey || p?.context?.jira?.issueKey || '').trim().toUpperCase();
@@ -32,9 +33,11 @@ export async function findSimilarRfis(payload) {
   const projectKey = issue.fields.project.key;
   const { question } = questionOf(issue);
   const matches = await matchesFor(projectKey, key, question);
+  const spec = await specFor(projectKey, question);
   return {
     rfi: { key, summary: issue.fields.summary, question },
     matches: matches.map((m) => ({ key: m.id, summary: m.summary, strength: m.strength, sharedReferences: m.shared, answered: m.answered, answer: m.answer })),
+    specClauses: spec.map((c) => ({ clause: c.label, heading: c.heading, text: c.text, page: c.pageTitle, url: c.url })),
     note: matches.length ? 'Matched on wording plus shared spec sections and drawing numbers.' : 'No earlier RFI in this project asks the same thing.',
   };
 }

@@ -255,6 +255,25 @@ function RfiView({ data, act, busy, note, load }) {
         )}
       </Section>
 
+      {(data.spec || []).length > 0 && (
+        <Section title="In the spec already?" tip={TIPS.spec}>
+          <SectionMessage appearance="information" title={`The spec may already answer this: ${data.spec[0].label}`}>
+            <Stack space="space.150">
+              {data.spec.map((c) => (
+                <Stack key={c.label} space="space.050">
+                  <Inline space="space.100" alignBlock="center" shouldWrap>
+                    {c.url ? <Link href={c.url} openNewTab>{c.label}</Link> : <Strong>{c.label}</Strong>}
+                    <Text>{c.heading.replace(/^\d\d \d\d \d\d\s*/, '')}{c.pageTitle ? ` · ${c.pageTitle}` : ''}</Text>
+                  </Inline>
+                  <Text>"{c.text.length > 320 ? `${c.text.slice(0, 317)}...` : c.text}"</Text>
+                </Stack>
+              ))}
+              <Text>If it does, answer from the spec and save the designer a question.</Text>
+            </Stack>
+          </SectionMessage>
+        </Section>
+      )}
+
       <Section title="Holds up" tip={TIPS.held}>
         {held.length ? (
           held.map((h) => {

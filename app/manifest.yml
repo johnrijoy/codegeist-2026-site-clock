@@ -173,6 +173,9 @@ permissions:
     # Delay-notice drafts as Confluence draft pages (find the space, create the page).
     - read:space:confluence
     - write:page:confluence
+    # Spec check: read the spec pages, and find pages that mention an RFI's spec sections.
+    - read:page:confluence
+    - search:confluence
 app:
   runtime:
     name: nodejs24.x

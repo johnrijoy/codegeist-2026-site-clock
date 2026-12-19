@@ -14,6 +14,7 @@ import {
 } from '../lib/model';
 import { rfiLozenge } from '../lib/status';
 import { matchesFor } from '../lib/match';
+import { specFor, addSampleSpec } from '../lib/spec';
 import { SAMPLE_LABEL, SAMPLE_ACTIVITIES, SAMPLE_RFIS, SAMPLE_DAMAGES_PER_DAY, SAMPLE_CONTRACT, adf } from '../lib/demo';
 
 const resolver = new Resolver();
@@ -56,8 +57,9 @@ resolver.define('getPanel', async ({ context }) => {
   const clock = clockFor(issue, settings, today);
   const held = await heldFor(issue, clock, settings, today);
   const delay = clock.answered ? null : await delayForRfi(projectKey, key, settings);
+  const spec = clock.answered ? [] : await specFor(projectKey, question);
   return {
-    key, kind: 'rfi', isRfi, projectKey, today, refs: refs(question), matches, clock, held, answer, delay,
+    key, kind: 'rfi', isRfi, projectKey, today, refs: refs(question), matches, spec, clock, held, answer, delay,
     lozenge: rfiLozenge(clock, held), replyDays: settings.replyDays, damagesPerDay: settings.damagesPerDay,
   };
 });
@@ -172,7 +174,9 @@ resolver.define('addSampleRfis', async ({ context }) => {
   }
   // 4. Run the project check once, so the overdue RFI is flagged and the held-up pour opens its delay event.
   const check = await checkProject(projectKey, settings);
-  return { created: acts.length + rfis.length + check.opened.length, opened: check.opened, flagged: check.flagged };
+  // 5. A short spec extract in Confluence, so the spec check has something to find (skipped without Confluence).
+  const spec = await addSampleSpec(projectKey, settings);
+  return { created: acts.length + rfis.length + check.opened.length, opened: check.opened, flagged: check.flagged, spec };
 });
 
 export const handler = resolver.getDefinitions();

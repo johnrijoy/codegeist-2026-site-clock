@@ -29,6 +29,7 @@ Most teams track that chain (late answer → stopped work → notice deadline) i
 | **Project page: Site Clock** | **Delay damages at risk so far**, and counts of notices to give, RFIs holding up work, overdue and open. **Needs action**: what to do next, in order (notices past their deadline, notices due soonest, RFIs holding up work, overdue RFIs). A chart of RFIs by state. **Delay events**, each with its notice clock and the damages so far. The **RFI log**, worst first: overdue RFIs and the work they hold up. **Contract settings**: reply window, contract form (AS 4000, FIDIC 2017, NEC4, custom) with its notice period and clause, delay damages per day, the Confluence space for drafts, and public holidays. |
 | **Daily check** (scheduled trigger; also the "Check now" button) | Comments once on each newly overdue RFI. When an unanswered RFI holds up work past its needed-by date, it **opens a delay event**: a work item whose Due date is the notice deadline, linked to the RFI and the held work. |
 | **Delay-event panel** | A countdown ("26 days to give notice"), the clause, "$12,000 per day at risk", what happened, and **Mark notice sent**. |
+| **In the spec already?** | On an open RFI, the clause in the project's Confluence spec pages that probably answers it ("05 52 00 cl. 2.3"), quoted with a link. The sample adds a spec page. |
 | **Jira search (JQL)** | The app's state is searchable, so filters, boards, dashboards and automation can use it: `siteClockState = holding`, `siteClockKind = delay AND siteClockNoticeDue <= 7d`, `siteClockRfi = RFI-KEY`, `siteClockReplyDue < now()`. |
 | **MCP tools** | The agent's four actions are also MCP tools (`rovo:mcp`), for Claude, IDEs and other MCP clients through Atlassian's MCP server. See [`app/mcp/skill.md`](app/mcp/skill.md). |
 | **Rovo agent: Site Clock** | "Has this RFI been answered before?", "What is holding up work?", and **"Draft the delay notice"**. The agent writes the notice from the app's facts only, and saves it as an **unpublished Confluence draft page** linked from the delay event. |
@@ -43,6 +44,7 @@ Most teams track that chain (late answer → stopped work → notice deadline) i
    - the delay event for a held-up slab pour.
 4. Explore:
    - **Site Clock page:** $24,000 at risk, and **Needs action**: give the delay notice, then chase the RFI holding up the slab pour. The **All RFIs** tab has the chart and the log.
+   - **RFI-021** (balustrade height): **In the spec already?** quotes clause 05 52 00 cl. 2.3 from the sample spec page in Confluence.
    - **Jira search:** `siteClockState = holding` finds the RFI holding up work.
    - **RFI-022** (the newest RFI): the side panel under **Apps → Site Clock** says it was **answered before in RFI-004**, and shows that answer.
    - **The delay event** ("Delay: Level 3 slab pour…"): its panel shows the notice clock and the money at risk.

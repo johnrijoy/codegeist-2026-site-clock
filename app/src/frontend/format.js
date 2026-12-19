@@ -20,6 +20,7 @@ export const short = (isoDate) =>
 
 /** Plain-English meanings of the construction words, shown as tooltips. */
 export const TIPS = {
+  spec: 'Site Clock looks for this question in the project specification pages in Confluence (the sample adds one). An RFI the spec already answers needs no designer reply.',
   rfi: 'RFI (request for information): a written question from the builder to the designers when the drawings or specification are unclear or conflict.',
   reply: 'The reply clock counts business days (weekends and public holidays skipped) from when the RFI was raised to when the contract says the answer is due.',
   held: 'Work this RFI "blocks" in Jira. Its Due date is when the work needs the answer. Slack is the business days between the expected answer and that date.',

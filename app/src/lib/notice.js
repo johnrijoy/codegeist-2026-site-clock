@@ -12,7 +12,7 @@ import { adf } from './demo';
 import { todayIn } from './settings';
 import { toStorage } from './storage-format.js';
 
-async function findSpace(spaceKey) {
+export async function findSpace(spaceKey) {
   // route`` escapes each value, so the query string is written out rather than passed in as one value.
   const res = spaceKey
     ? await confluence(route`/wiki/api/v2/spaces?keys=${spaceKey}&limit=1`)
