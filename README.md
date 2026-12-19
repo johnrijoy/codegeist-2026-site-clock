@@ -4,6 +4,14 @@
 
 Built for Codegeist 2026 (Apps for Specialized Industries). Progress: [`docs/DEVLOG.md`](docs/DEVLOG.md).
 
+> **Judges, start here.** Install, open any Jira project, click **Site Clock → Add sample project**. In about a minute you see **$24,000 of delay damages at risk**, the **delay notice due in 26 days**, and the RFI that caused it. [Try it](#try-it-judges-about-3-minutes) has the 3-minute tour.
+
+| Project page | RFI panel | Delay-event panel |
+|---|---|---|
+| ![Project page: money at risk, Needs action](docs/screenshots/project-page.jpg) | ![RFI panel: status, tracker, held work](docs/screenshots/rfi-panel.jpg) | ![Delay panel: 26 days to give notice](docs/screenshots/delay-panel.jpg) |
+
+**Why not the RFI tool we already use?** RFI tools (Procore, Aconex, Autodesk Build and their AI assistants) track the RFI until it's answered. None of them follow a late answer into the contract: the work it stopped, the notice deadline that starts, and the money at stake each day. Site Clock does that, in Jira, next to the schedule.
+
 ## The problem in one minute
 
 On a building site, the builder often can't go on until the designer answers a question. These questions are called **RFIs** (requests for information). Each RFI has a reply deadline in the contract, and the work waiting on it has a date.
@@ -16,22 +24,26 @@ Most teams track that chain (late answer → stopped work → notice deadline) i
 
 | Where | What you see |
 |---|---|
-| **RFI panel** (every work item labelled `rfi`) | **"Possibly answered before"**: earlier RFIs asking the same thing, with their answers, matched on wording plus shared spec sections and drawing numbers. **Reply clock** in business days, skipping weekends and public holidays. **Holds up**: the work this RFI blocks, its needed-by date, the slack left, and the delay damages per day if it slips. **Record answer** stops the clock. |
-| **Project page: Site Clock** | **Delay events**, each with its notice clock and the damages so far. The **RFI log**, worst first: overdue RFIs and the work they hold up. **Contract settings**: reply window, contract form (AS 4000, FIDIC 2017, NEC4, custom) with its notice period and clause, delay damages per day, the Confluence space for drafts, and public holidays. |
+| **Status at a glance** (side panel, every work item) | A label beside the Site Clock title, without opening it: "Holding up work", "2 days overdue", "5 days to reply", "Notice in 26 days", "Notice sent". |
+| **RFI panel** (every work item labelled `rfi`) | A status line and a tracker (raised → reply due → work needs it → notice). **"Possibly answered before"**: earlier RFIs asking the same thing, with their answers, matched on wording plus shared spec sections and drawing numbers. **Reply clock** in business days, skipping weekends and public holidays. **Holds up**: the work this RFI blocks, its needed-by date, the slack left, and the delay damages per day if it slips. **Record answer** stops the clock. |
+| **Project page: Site Clock** | **Delay damages at risk so far**, and counts of notices to give, RFIs holding up work, overdue and open. **Needs action**: what to do next, in order (notices past their deadline, notices due soonest, RFIs holding up work, overdue RFIs). A chart of RFIs by state. **Delay events**, each with its notice clock and the damages so far. The **RFI log**, worst first: overdue RFIs and the work they hold up. **Contract settings**: reply window, contract form (AS 4000, FIDIC 2017, NEC4, custom) with its notice period and clause, delay damages per day, the Confluence space for drafts, and public holidays. |
 | **Daily check** (scheduled trigger; also the "Check now" button) | Comments once on each newly overdue RFI. When an unanswered RFI holds up work past its needed-by date, it **opens a delay event**: a work item whose Due date is the notice deadline, linked to the RFI and the held work. |
-| **Delay-event panel** | The notice clock ("26 days left to give notice"), the clause, "$12,000 per day at risk", what happened, and **Mark notice sent**. |
+| **Delay-event panel** | A countdown ("26 days to give notice"), the clause, "$12,000 per day at risk", what happened, and **Mark notice sent**. |
+| **Jira search (JQL)** | The app's state is searchable, so filters, boards, dashboards and automation can use it: `siteClockState = holding`, `siteClockKind = delay AND siteClockNoticeDue <= 7d`, `siteClockRfi = RFI-KEY`, `siteClockReplyDue < now()`. |
+| **MCP tools** | The agent's four actions are also MCP tools (`rovo:mcp`), for Claude, IDEs and other MCP clients through Atlassian's MCP server. See [`app/mcp/skill.md`](app/mcp/skill.md). |
 | **Rovo agent: Site Clock** | "Has this RFI been answered before?", "What is holding up work?", and **"Draft the delay notice"**. The agent writes the notice from the app's facts only, and saves it as an **unpublished Confluence draft page** linked from the delay event. |
 
 ## Try it (judges: about 3 minutes)
 
 1. Install Site Clock from the installation link in **Jira and Confluence** on your site. Confluence is only needed for saving notice drafts; without it, drafts are saved as a comment on the delay event.
 2. Create (or open) any Jira project, such as a blank business project.
-3. In the project sidebar, open **Site Clock** and click **Add sample RFIs**. It creates a fictional six-storey build dated relative to today:
+3. In the project sidebar, open **Site Clock** and click **Add sample project**. It creates Tower 3, a fictional build in Adelaide, dated relative to today:
    - 3 scheduled activities and 8 RFIs, 5 of them answered;
    - Blocks links from the open RFIs to the work they hold up;
    - the delay event for a held-up slab pour.
 4. Explore:
-   - **Site Clock page:** the delay event (notice due in about 26 days, damages so far) and the RFI log.
+   - **Site Clock page:** $24,000 at risk, and **Needs action**: give the delay notice, then chase the RFI holding up the slab pour. The **All RFIs** tab has the chart and the log.
+   - **Jira search:** `siteClockState = holding` finds the RFI holding up work.
    - **RFI-022** (the newest RFI): the side panel under **Apps → Site Clock** says it was **answered before in RFI-004**, and shows that answer.
    - **The delay event** ("Delay: Level 3 slab pour…"): its panel shows the notice clock and the money at risk.
    - **Rovo → Site Clock agent:** with the delay event open, ask "Draft the delay notice for this delay event", then say yes to save it as a Confluence draft.
@@ -61,7 +73,10 @@ Nothing to configure. The sample sets the contract to AS 4000 (28 days, cl. 34.3
 | `jira:issuePanel`, `jira:issueContext` | RFI and delay-event panels |
 | `jira:projectPage` | Delay events, RFI log, contract settings |
 | `scheduledTrigger` | Daily overdue and delay check |
+| `jira:issueContext` `dynamicProperties` | Status label on the side panel |
+| `jira:entityProperty` | JQL search on the app's state |
 | `rovo:agent`, `action` (×4) | Site Clock agent |
+| `rovo:mcp` | The same four actions as MCP tools |
 | Forge storage (`@forge/kvs`) | Contract settings per project |
 
 ## Glossary
@@ -82,7 +97,7 @@ Site Clock tracks dates from the project's settings; it does not give legal advi
 ```bash
 cd app
 npm install
-npm test           # engine tests (Node's built-in test runner)
+npm test           # 14 tests: dates, matching, notice clocks, status words (Node's built-in test runner)
 npm run lint
 forge deploy && forge install --upgrade   # needs the Forge CLI and your own developer space
 ```
