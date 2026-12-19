@@ -1,8 +1,9 @@
 /**
  * Site Clock: the project page (project sidebar, "Site Clock").
  *
- * Tab 1, RFI log: delay events with their notice clocks, then every RFI in the project with its reply clock and
- *   what it holds up, the worst first. "Check now" runs the same check as the daily trigger (comments once on each
+ * Tab 1, RFI log: summary figures (delay damages at risk, notices to give, RFIs holding up work, overdue, open),
+ *   then "Needs action" (what to chase, the most urgent and costly first), all RFIs with a chart by state, and the
+ *   delay events with their notice clocks. "Check now" runs the same check as the daily trigger (comments once on each
  *   late RFI, and opens a delay event when an unanswered RFI holds up work past its needed-by date).
  * Tab 2, Contract settings: reply window, delay-notice period and clause, delay damages per day, the Confluence
  *   space for notice drafts, public holidays. Stored per project in Forge storage.
@@ -11,11 +12,12 @@
  */
 import React, { useEffect, useState, useCallback } from 'react';
 import ForgeReconciler, {
-  Box, Button, DynamicTable, EmptyState, HelperMessage, Inline, Label, Link, Lozenge, SectionMessage, Select,
-  Spinner, Stack, Strong, Tab, TabList, TabPanel, Tabs, Text, TextArea, Textfield,
+  Box, Button, DonutChart, DynamicTable, EmptyState, Heading, HelperMessage, Inline, Label, Link, Lozenge,
+  SectionMessage, Select, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, TextArea, Textfield, Tooltip, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { fmt, plural, money } from './format';
+import { fmt, short, plural, money, TIPS } from './format';
+import { rfiState, rfiLozenge, delayLozenge, nextStep } from '../lib/status';
 
 /** Sort order: held or late work first, then overdue, then by days left. */
 const rank = (r) => {
@@ -60,7 +62,7 @@ function Delays({ delays }) {
   if (!delays.length) return null;
   return (
     <Stack space="space.100">
-      <Text><Strong>Delay events</Strong>: work held up by an unanswered RFI, and the contract notice each one needs.</Text>
+      <Text>Work held up by an unanswered RFI, and the contract notice each one needs.</Text>
       <DynamicTable
         head={{ cells: [{ key: 'ev', content: 'Delay event' }, { key: 'clock', content: 'Notice clock' }, { key: 'due', content: 'Notice due' }, { key: 'cost', content: 'Delay damages so far' }] }}
         rows={delays.map((d) => ({
@@ -68,12 +70,71 @@ function Delays({ delays }) {
           cells: [
             { key: 'ev', content: <Stack space="space.025"><Link href={`/browse/${d.key}`}>{d.key}</Link><Text>{d.summary}</Text></Stack> },
             { key: 'clock', content: <NoticeCell d={d} /> },
-            { key: 'due', content: <Text>{fmt(d.noticeDue)}{d.clause ? ` (${d.clause})` : ''}</Text> },
+            { key: 'due', content: <Text>{short(d.noticeDue)}{d.clause ? ` (${d.clause})` : ''}</Text> },
             { key: 'cost', content: <Text>{d.exposure.rate ? `${money(d.exposure.total)} (${plural(d.daysHeld, 'day')} x ${money(d.exposure.rate)})` : '-'}</Text> },
           ],
         }))}
       />
     </Stack>
+  );
+}
+
+/** One summary figure: a big number and a label. */
+const tile = xcss({
+  borderColor: 'color.border',
+  borderStyle: 'solid',
+  borderWidth: 'border.width',
+  borderRadius: 'border.radius.200',
+  padding: 'space.150',
+  minWidth: '160px',
+});
+const moneyTile = xcss({
+  borderColor: 'color.border.danger',
+  borderStyle: 'solid',
+  borderWidth: 'border.width.outline',
+  borderRadius: 'border.radius.200',
+  padding: 'space.150',
+  minWidth: '220px',
+  backgroundColor: 'color.background.danger',
+});
+const Stat = ({ value, label, tip, danger }) => (
+  <Box xcss={danger ? moneyTile : tile}>
+    <Stack space="space.025">
+      <Heading size={danger ? 'xlarge' : 'large'}>{value}</Heading>
+      {tip ? <Tooltip content={tip}><Text>{label}</Text></Tooltip> : <Text>{label}</Text>}
+    </Stack>
+  </Box>
+);
+
+/** The "Needs action" list: delay notices and RFIs to chase, the most urgent and most costly first. */
+function NeedsAction({ rows, delays, rate }) {
+  const items = [
+    ...delays.map((d) => ({ ...d, kind: 'delay', noticeDueText: fmt(d.noticeDue) })),
+    ...rows.map((r) => ({ ...r, kind: 'rfi', heldText: (r.held.find((h) => h.state === 'held' || h.state === 'late') || {}).summary || '' })),
+  ].map((it) => ({ it, step: nextStep(it) })).filter((x) => x.step).sort((a, b) => a.step.weight - b.step.weight);
+
+  if (!items.length) {
+    return <SectionMessage appearance="success" title="Nothing needs action today"><Text>No overdue RFIs, no held-up work and no notices to give.</Text></SectionMessage>;
+  }
+  return (
+    <DynamicTable
+      head={{ cells: [{ key: 'item', content: 'Work item' }, { key: 'state', content: 'State' }, { key: 'do', content: 'What to do' }, { key: 'cost', content: 'At stake' }] }}
+      rows={items.map(({ it, step }) => {
+        const lz = it.kind === 'delay' ? delayLozenge(it) : rfiLozenge(it, it.held);
+        const stake = it.kind === 'delay'
+          ? (it.exposure.rate ? `${money(it.exposure.total)} so far` : '-')
+          : (rate && rfiState(it, it.held) === 'holding' ? `${money(rate)} a day` : '-');
+        return {
+          key: it.key,
+          cells: [
+            { key: 'item', content: <Stack space="space.025"><Link href={`/browse/${it.key}`}>{it.key}</Link><Text>{it.summary}</Text></Stack> },
+            { key: 'state', content: <Lozenge appearance={lz.type} isBold>{lz.label}</Lozenge> },
+            { key: 'do', content: <Text>{step.text}</Text> },
+            { key: 'cost', content: <Text>{stake}</Text> },
+          ],
+        };
+      })}
+    />
   );
 }
 
@@ -91,6 +152,7 @@ function Log() {
 
   const act = async (name, done) => {
     setBusy(true);
+    setNote(null);
     try {
       setNote(done(await invoke(name)));
       load();
@@ -101,65 +163,109 @@ function Log() {
     }
   };
 
-  if (error) return <SectionMessage appearance="error" title="Site Clock couldn't load"><Text>{error}</Text></SectionMessage>;
+  if (error) {
+    return (
+      <SectionMessage appearance="error" title="Site Clock couldn't load this project">
+        <Text>{error.replace(/^Error:\s*/, '')}</Text>
+        <Button appearance="link" onClick={load}>Try again</Button>
+      </SectionMessage>
+    );
+  }
   if (!data) return <Spinner label="Loading the RFI log" />;
 
   const rows = [...data.rows].sort((a, b) => rank(a) - rank(b));
   const open = rows.filter((r) => !r.answered);
   const overdue = open.filter((r) => r.left < 0);
-  const holding = open.filter((r) => r.held.some((h) => ['held', 'late', 'risk'].includes(h.state)));
+  const holding = open.filter((r) => rfiState(r, r.held) === 'holding');
   const delays = data.delays || [];
   const pending = delays.filter((d) => d.state !== 'sent');
+  const rate = data.settings.damagesPerDay || 0;
+  const atRisk = pending.reduce((sum, d) => sum + d.exposure.total, 0);
 
   if (!rows.length) {
     return (
       <EmptyState
-        header="No RFIs in this project yet"
-        description='Label a work item "rfi" (or use "Mark as RFI" on its Site Clock panel), or add the sample project to see how it works.'
-        primaryAction={<Button appearance="primary" isDisabled={busy} onClick={() => act('addSampleRfis', (r) => r.note || `Added ${r.created} sample work items.`)}>Add sample RFIs</Button>}
+        header="Track RFIs and the delays they cause"
+        description='Site Clock starts a reply clock on every RFI, shows the work each one holds up, and when a late answer holds up work, opens a delay event with the contract notice deadline. Label a work item "rfi" to start, or add the sample project (Tower 3, Adelaide CBD) to see the whole story in one click.'
+        primaryAction={<Button appearance="primary" isDisabled={busy} onClick={() => act('addSampleRfis', (r) => r.note || `Added the sample project: ${r.created} work items.`)}>Add sample project</Button>}
       />
     );
   }
 
+  const byState = [
+    { state: 'Holding up work', n: holding.length },
+    { state: 'Overdue', n: overdue.length - overdue.filter((r) => holding.includes(r)).length },
+    { state: 'Open, on time', n: open.length - overdue.length - holding.filter((r) => !overdue.includes(r)).length },
+    { state: 'Answered', n: rows.length - open.length },
+  ].filter((x) => x.n > 0);
+
   return (
     <Stack space="space.200">
-      <Inline space="space.200" alignBlock="center" shouldWrap>
-        <Text>{plural(open.length, 'open RFI')}</Text>
-        <Lozenge appearance={overdue.length ? 'removed' : 'success'} isBold>{overdue.length} overdue</Lozenge>
-        <Lozenge appearance={holding.length ? 'moved' : 'success'} isBold>{holding.length} holding up work</Lozenge>
-        <Lozenge appearance={pending.length ? 'removed' : 'success'} isBold>{pending.length} notice{pending.length === 1 ? '' : 's'} to give</Lozenge>
-        <Text>Today {fmt(data.today)}; {data.settings.replyDays}-business-day reply window ({data.settings.contractName})</Text>
+      <Inline space="space.150" shouldWrap alignBlock="stretch">
+        <Stat danger={atRisk > 0} value={rate ? money(atRisk) : '-'} label={rate ? `delay damages at risk so far${pending.length ? `, ${money(rate)} a day` : ''}` : 'set delay damages in Contract settings'} tip={TIPS.damages} />
+        <Stat value={pending.length} label={pending.length === 1 ? 'notice to give' : 'notices to give'} tip={TIPS.notice} />
+        <Stat value={holding.length} label="RFIs holding up work" tip={TIPS.held} />
+        <Stat value={overdue.length} label="RFIs overdue" tip={TIPS.reply} />
+        <Stat value={open.length} label="open RFIs" tip={TIPS.rfi} />
       </Inline>
-      <Inline space="space.100">
+      <Inline space="space.100" alignBlock="center" shouldWrap>
         <Button isDisabled={busy} onClick={() => act('runOverdueCheck', (r) => {
           const parts = [];
           if (r.flagged.length) parts.push(`Flagged ${r.flagged.join(', ')} as overdue (one comment each).`);
           if (r.opened.length) parts.push(`Opened delay event${r.opened.length === 1 ? '' : 's'} ${r.opened.join(', ')} with the notice deadline.`);
-          return parts.join(' ') || 'Nothing new: no newly overdue RFIs and no newly held-up work.';
+          return parts.join(' ') || 'Checked: no newly overdue RFIs and no newly held-up work.';
         })}>
           Check now
         </Button>
         <Button appearance="subtle" onClick={load}>Refresh</Button>
+        {busy && <Spinner size="small" label="Checking" />}
+        <Text color="color.text.subtle">Today {fmt(data.today)} · {data.settings.contractName} · {data.settings.replyDays}-business-day reply window · checked daily</Text>
       </Inline>
-      {note && <SectionMessage appearance="information"><Text>{note}</Text></SectionMessage>}
+      {note && <SectionMessage appearance="success"><Text>{note}</Text></SectionMessage>}
       {data.capped && (
         <SectionMessage appearance="warning"><Text>Showing the newest {data.limit} RFIs. Older ones aren't in this log.</Text></SectionMessage>
       )}
-      <Delays delays={delays} />
-      <Text><Strong>RFIs</Strong></Text>
-      <DynamicTable
-        head={{ cells: [{ key: 'rfi', content: 'RFI' }, { key: 'clock', content: 'Reply clock' }, { key: 'due', content: 'Due' }, { key: 'held', content: 'Holds up' }] }}
-        rows={rows.map((r) => ({
-          key: r.key,
-          cells: [
-            { key: 'rfi', content: <Stack space="space.025"><Link href={`/browse/${r.key}`}>{r.key}</Link><Text>{r.summary}</Text></Stack> },
-            { key: 'clock', content: <ClockCell r={r} /> },
-            { key: 'due', content: <Text>{fmt(r.due)}</Text> },
-            { key: 'held', content: <HeldCell r={r} /> },
-          ],
-        }))}
-        rowsPerPage={20}
-      />
+      <Tabs id="site-clock-log-tabs">
+        <TabList>
+          <Tab>Needs action</Tab>
+          <Tab>All RFIs ({rows.length})</Tab>
+          <Tab>Delays and notices ({delays.length})</Tab>
+        </TabList>
+        <TabPanel>
+          <Box paddingBlock="space.150"><NeedsAction rows={rows} delays={delays} rate={rate} /></Box>
+        </TabPanel>
+        <TabPanel>
+          <Box paddingBlock="space.150">
+            <Stack space="space.200">
+              {byState.length > 1 && (
+                <Box xcss={xcss({ maxWidth: '520px' })}>
+                  <DonutChart data={byState} labelAccessor="state" valueAccessor="n" colorAccessor="state" title="RFIs by state" height={240} />
+                </Box>
+              )}
+              <DynamicTable
+                head={{ cells: [{ key: 'rfi', content: 'RFI' }, { key: 'clock', content: 'Reply clock' }, { key: 'due', content: 'Reply due' }, { key: 'held', content: 'Holds up' }] }}
+                rows={rows.map((r) => ({
+                  key: r.key,
+                  cells: [
+                    { key: 'rfi', content: <Stack space="space.025"><Link href={`/browse/${r.key}`}>{r.key}</Link><Text>{r.summary}</Text></Stack> },
+                    { key: 'clock', content: <ClockCell r={r} /> },
+                    { key: 'due', content: <Text>{short(r.due)}</Text> },
+                    { key: 'held', content: <HeldCell r={r} /> },
+                  ],
+                }))}
+                rowsPerPage={20}
+              />
+            </Stack>
+          </Box>
+        </TabPanel>
+        <TabPanel>
+          <Box paddingBlock="space.150">
+            {delays.length ? <Delays delays={delays} /> : (
+              <Text>No delay events yet. Site Clock opens one when an unanswered RFI holds up work past the date it needed the answer.</Text>
+            )}
+          </Box>
+        </TabPanel>
+      </Tabs>
     </Stack>
   );
 }
@@ -254,7 +360,7 @@ function Settings() {
 
 const App = () => (
   <Stack space="space.200">
-    <Text>RFIs, the work they hold up, and the contract clocks that follow.</Text>
+    <Text>Every late answer, every notice deadline: RFIs, the work they hold up, and the contract clocks that follow.</Text>
     <Tabs id="site-clock-tabs">
       <TabList>
         <Tab>RFI log</Tab>

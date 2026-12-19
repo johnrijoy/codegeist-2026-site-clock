@@ -19,6 +19,7 @@ import { addBusinessDays, businessDaysBetween, adfToText } from './rfi';
 import { newDelayEvent, noticeClock, exposure, money } from './delay';
 import { todayIn } from './settings';
 import { adf, SAMPLE_LABEL } from './demo';
+import { rfiState } from './status';
 
 export const RFI_LABEL = 'rfi';
 export const ANSWERED_LABEL = 'rfi-answered';
@@ -38,6 +39,18 @@ const DELAY_FIELDS = ['summary', 'labels', 'duedate', 'status'];
 const BLOCKED_FIELDS = ['summary', 'duedate', 'status'];
 
 export const propOf = (issue) => issue.properties?.[PROP] || {};
+
+/** Write the app property, merged with what it held (Jira replaces the whole value on PUT). */
+export async function setProp(key, prop, as = 'user') {
+  await jira(route`/rest/api/3/issue/${key}/properties/${PROP}`, { method: 'PUT', body: JSON.stringify(prop) }, as);
+}
+
+/** Keep the stored state in step (Jira indexes it for JQL); writes only when something changed. */
+async function syncState(issue, fields, as) {
+  const prop = propOf(issue);
+  if (Object.entries(fields).every(([k, v]) => prop[k] === v)) return;
+  await setProp(issue.key, { ...prop, ...fields }, as);
+}
 
 /** Split a description into the question and, if present, the answer (the text after an "Answer:" line). */
 export function splitAnswer(text) {
@@ -165,17 +178,17 @@ export async function checkProject(projectKey, settings, as = 'user') {
   const today = todayIn(settings.timeZone);
   const open = await searchRfis(projectKey, 'statusCategory != Done', as);
   const blocked = await loadByKeys(open.flatMap(blockedKeys), BLOCKED_FIELDS, as);
-  const existing = new Set(
-    (await searchAll(`project = ${jq(projectKey)} AND labels = ${jq(DELAY_LABEL)}`, ['summary'], as, 500, [PROP]))
-      .map(propOf).map((p) => `${p.rfi}|${p.activity}`)
-  );
+  const delays = (await searchAll(`project = ${jq(projectKey)} AND labels = ${jq(DELAY_LABEL)}`, DELAY_FIELDS, as, 500, [PROP]))
+    .filter((i) => propOf(i).kind === 'delay');
+  const existing = new Set(delays.map(propOf).map((p) => `${p.rfi}|${p.activity}`));
   const flagged = [];
   const opened = [];
   for (const issue of open) {
     const labels = issue.fields.labels || [];
-    if (labels.includes(ANSWERED_LABEL)) continue;
     const clock = clockFor(issue, settings, today);
     const held = heldFrom(issue, clock, settings, today, blocked);
+    await syncState(issue, { kind: 'rfi', state: rfiState(clock, held), replyDue: clock.due }, as);
+    if (labels.includes(ANSWERED_LABEL)) continue;
 
     if (clock.overdue && !labels.includes(OVERDUE_LABEL)) {
       const lines = [
@@ -193,6 +206,8 @@ export async function checkProject(projectKey, settings, as = 'user') {
       existing.add(`${issue.key}|${h.key}`);
     }
   }
+  // Delay events: the notice clock's state moves with the calendar (open -> soon -> passed).
+  for (const ev of delays) await syncState(ev, { state: delayRow(ev, settings, today).state }, as);
   return { flagged, opened };
 }
 
@@ -222,7 +237,7 @@ async function openDelayEvent(projectKey, rfi, clock, h, settings, today, as) {
     }),
   }, as);
   const key = created.key;
-  await jira(route`/rest/api/3/issue/${key}/properties/${PROP}`, { method: 'PUT', body: JSON.stringify(facts) }, as);
+  await setProp(key, { ...facts, state: row.state }, as);
   for (const other of [rfi.key, h.key]) {
     await jira(route`/rest/api/3/issueLink`, {
       method: 'POST',
@@ -242,7 +257,7 @@ export async function markNoticeSent(key, settings, as = 'user') {
   const issue = await jira(route`/rest/api/3/issue/${key}?fields=labels&properties=${PROP}`, {}, as);
   const prop = propOf(issue);
   if (prop.kind !== 'delay') throw new Error(`${key} is not a Site Clock delay event.`);
-  await jira(route`/rest/api/3/issue/${key}/properties/${PROP}`, { method: 'PUT', body: JSON.stringify({ ...prop, noticeSent: today }) }, as);
+  await setProp(key, { ...prop, noticeSent: today, state: 'sent' }, as);
   await jira(route`/rest/api/3/issue/${key}`, { method: 'PUT', body: JSON.stringify({ update: { labels: [{ add: NOTICE_SENT_LABEL }] } }) }, as);
   await jira(route`/rest/api/3/issue/${key}/comment`, {
     method: 'POST',
@@ -255,7 +270,7 @@ export async function markNoticeSent(key, settings, as = 'user') {
 export async function recordAnswer(key, answer, as = 'user') {
   const text = String(answer || '').trim();
   if (!text) throw new Error('Type the answer first.');
-  const issue = await jira(route`/rest/api/3/issue/${key}?fields=description,labels`, {}, as);
+  const issue = await jira(route`/rest/api/3/issue/${key}?fields=description,labels&properties=${PROP}`, {}, as);
   if (!(issue.fields.labels || []).includes(RFI_LABEL)) throw new Error(`${key} is not an RFI.`);
   const doc = issue.fields.description || { type: 'doc', version: 1, content: [] };
   const body = { ...doc, content: [...(doc.content || []), ...adf([`Answer: ${text.slice(0, 5000)}`]).content] };
@@ -263,6 +278,7 @@ export async function recordAnswer(key, answer, as = 'user') {
     method: 'PUT',
     body: JSON.stringify({ fields: { description: body }, update: { labels: [{ add: ANSWERED_LABEL }, { remove: OVERDUE_LABEL }] } }),
   }, as);
+  await setProp(key, { ...propOf(issue), kind: 'rfi', state: 'answered' }, as);
   return { ok: true };
 }
 
@@ -308,4 +324,12 @@ export async function delayFacts(key, settings, as = 'user') {
       : null,
     disclaimer: 'Site Clock tracks dates from the project settings. Check the clause and notice period against the signed contract.',
   };
+}
+
+/** The delay event an RFI opened, if any (its notice clock), for the RFI panel's tracker. */
+export async function delayForRfi(projectKey, rfiKey, settings, as = 'user') {
+  const today = todayIn(settings.timeZone);
+  const evs = await searchAll(`project = ${jq(projectKey)} AND labels = ${jq(DELAY_LABEL)}`, DELAY_FIELDS, as, 200, [PROP]);
+  const ev = evs.find((i) => propOf(i).kind === 'delay' && propOf(i).rfi === rfiKey);
+  return ev ? delayRow(ev, settings, today) : null;
 }

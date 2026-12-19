@@ -7,7 +7,7 @@ modules:
         function: resolver
       render: native
       title: Site Clock
-      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      icon: resource:icons;site-clock.svg
   # The same view in the right-hand details column, shown on every work item without being added by hand.
   jira:issueContext:
     - key: site-clock-rfi-context
@@ -17,6 +17,9 @@ modules:
       render: native
       title: Site Clock
       label: Site Clock
+      # The lozenge beside the title ("Holding up work", "Notice in 26 days"), shown without opening the panel.
+      dynamicProperties:
+        function: context-status
   # The project page: RFI log and contract settings.
   jira:projectPage:
     - key: site-clock-project-page
@@ -25,6 +28,7 @@ modules:
         function: resolver
       render: native
       title: Site Clock
+      icon: resource:icons;site-clock.svg
   # The daily overdue check.
   scheduledTrigger:
     - key: site-clock-daily-overdue
@@ -46,6 +50,37 @@ modules:
         - what-is-held-up
         - get-delay-notice-facts
         - save-notice-draft
+  # The same four actions as MCP tools, for Claude, IDEs and other MCP clients (Atlassian's MCP server).
+  rovo:mcp:
+    - key: site-clock-mcp
+      name: Site Clock
+      tools:
+        - find-similar-rfis
+        - what-is-held-up
+        - get-delay-notice-facts
+        - save-notice-draft
+  # The app's state in JQL, from the "site-clock" property on RFIs and delay events:
+  #   siteClockState = holding   siteClockKind = delay AND siteClockNoticeDue <= 7d   siteClockRfi = T3-9
+  jira:entityProperty:
+    - key: site-clock-jql
+      entityType: issue
+      propertyKey: site-clock
+      values:
+        - path: kind
+          type: string
+          searchAlias: siteClockKind
+        - path: state
+          type: string
+          searchAlias: siteClockState
+        - path: replyDue
+          type: date
+          searchAlias: siteClockReplyDue
+        - path: noticeDue
+          type: date
+          searchAlias: siteClockNoticeDue
+        - path: rfi
+          type: string
+          searchAlias: siteClockRfi
   action:
     - key: find-similar-rfis
       name: Find similar RFIs
@@ -119,6 +154,8 @@ modules:
       handler: index.handler
     - key: overdue
       handler: index.overdueCheck
+    - key: context-status
+      handler: index.contextStatus
 resources:
   - key: main
     path: src/frontend/index.jsx
@@ -126,6 +163,8 @@ resources:
     path: src/frontend/project.jsx
   - key: agent-prompts
     path: src/prompts
+  - key: icons
+    path: static/icons
 permissions:
   scopes:
     - read:jira-work

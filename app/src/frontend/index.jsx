@@ -2,31 +2,51 @@
  * Site Clock: the RFI view on a Jira work item.
  *
  * Used by two modules: the issue panel (main column) and the issue context panel (right side, shown on every work
- * item without being added by hand). For an RFI (a work item with the "rfi" label) it shows:
- *   1. "Possibly answered before": earlier RFIs asking the same question, with their answers
- *   2. the reply clock: due date in business days and how many are left
- *   3. what the RFI holds up: blocked work, its needed-by date and the slack left
- *   4. the spec sections and drawings the RFI refers to
- * For a delay event (opened by Site Clock when an RFI holds up work) it shows the contract notice clock, the facts
- * behind it, the delay damages so far, and "Mark notice sent".
- * For any other work item it offers to mark it as an RFI, or to add the sample project.
+ * item without being added by hand; its title carries a status lozenge from src/context.js).
+ *
+ * For an RFI (a work item with the "rfi" label), top to bottom:
+ *   1. the headline: one lozenge and one sentence ("2 days overdue · holding up the Level 3 slab pour · ...")
+ *   2. the chain tracker: raised -> reply due -> work needs it -> notice due
+ *   3. the answer (or a box to record it)
+ *   4. "answered before": earlier RFIs asking the same question, with their answers
+ *   5. the work it holds up, with slack and the money at risk
+ *   6. the spec sections and drawings it refers to
+ * For a delay event: the notice countdown, the money at risk, what happened, and the next step.
+ * For any other work item: mark it as an RFI, or add the sample project.
  *
  * UI Kit only (components from @forge/react); all data comes from the resolver in src/resolvers.
  */
 import React, { useEffect, useState, useCallback } from 'react';
 import ForgeReconciler, {
-  Box, Button, Heading, Inline, Link, Lozenge, SectionMessage, Spinner, Stack, Strong, Tag, TagGroup, Text, TextArea,
+  Box, Button, Heading, Icon, Inline, Link, Lozenge, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle,
+  ModalTransition, ProgressTracker, SectionMessage, Spinner, Stack, Strong, Tag, TagGroup, Text, TextArea, Tooltip,
+  xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { fmt, plural, money } from './format';
+import { fmt, short, plural, money, TIPS } from './format';
 
-/** Lozenge colour and words for the reply clock. */
-function clockLozenge(clock) {
-  if (clock.answered) return { appearance: 'success', text: 'Answered' };
-  if (clock.left < 0) return { appearance: 'removed', text: `${plural(-clock.left, 'business day')} overdue` };
-  if (clock.left <= 2) return { appearance: 'moved', text: `${plural(clock.left, 'business day')} left` };
-  return { appearance: 'inprogress', text: `${plural(clock.left, 'business day')} left` };
-}
+const card = xcss({
+  borderColor: 'color.border',
+  borderStyle: 'solid',
+  borderWidth: 'border.width',
+  borderRadius: 'border.radius.200',
+  padding: 'space.150',
+});
+
+/** A small heading with a "?" tooltip that explains the word. */
+const Section = ({ title, tip, children }) => (
+  <Stack space="space.075">
+    <Inline space="space.050" alignBlock="center">
+      <Heading size="xsmall">{title}</Heading>
+      {tip && (
+        <Tooltip content={tip}>
+          <Icon glyph="question-circle" label={`What is "${title}"?`} size="small" color="color.icon.subtle" />
+        </Tooltip>
+      )}
+    </Inline>
+    {children}
+  </Stack>
+);
 
 /** Lozenge and sentence for one piece of held-up work. */
 function heldLine(h) {
@@ -34,87 +54,256 @@ function heldLine(h) {
     case 'clear': return { appearance: 'success', tag: 'clear', text: 'RFI answered' };
     case 'held': return { appearance: 'removed', tag: 'held now', text: `needed ${fmt(h.neededBy)}, still no answer` };
     case 'late': return { appearance: 'removed', tag: 'will be late', text: `needed ${fmt(h.neededBy)}: the answer is due ${plural(-h.slack, 'business day')} after that` };
-    case 'risk': return { appearance: 'moved', tag: 'at risk', text: `needed ${fmt(h.neededBy)}, ${plural(h.slack, 'business day')} of slack` };
-    default: return { appearance: 'default', tag: 'ok', text: h.neededBy ? `needed ${fmt(h.neededBy)}, ${plural(h.slack, 'business day')} of slack` : 'no needed-by date (set its Due date)' };
+    case 'risk': return { appearance: 'moved', tag: 'at risk', text: `needed ${fmt(h.neededBy)}, only ${plural(h.slack, 'business day')} of slack` };
+    default: return { appearance: 'default', tag: 'on track', text: h.neededBy ? `needed ${fmt(h.neededBy)}, ${plural(h.slack, 'business day')} of slack` : 'no needed-by date (set its Due date)' };
   }
 }
 
-/** Lozenge for a delay event's notice clock. */
-function noticeLozenge(d) {
-  if (d.noticeState === 'sent') return { appearance: 'success', text: 'Notice sent' };
-  if (d.noticeState === 'passed') return { appearance: 'removed', text: `Notice deadline passed ${plural(-d.daysLeftToGiveNotice, 'day')} ago` };
-  if (d.noticeState === 'soon') return { appearance: 'removed', text: `${plural(d.daysLeftToGiveNotice, 'day')} left to give notice` };
-  return { appearance: 'moved', text: `${plural(d.daysLeftToGiveNotice, 'day')} left to give notice` };
+/** The one-sentence summary under the lozenge. */
+function headline(data) {
+  const { clock, held, damagesPerDay } = data;
+  if (clock.answered) return 'Answered: the reply clock has stopped.';
+  const parts = [];
+  parts.push(clock.overdue ? `${plural(-clock.left, 'business day')} overdue` : `Reply due ${fmt(clock.due)}`);
+  const stuck = held.filter((h) => h.state === 'held' || h.state === 'late');
+  if (stuck.length) parts.push(`${stuck[0].state === 'held' ? 'holding up' : 'will hold up'} ${stuck[0].summary}`);
+  if (stuck.length && damagesPerDay > 0) parts.push(`${money(damagesPerDay)} a day at risk`);
+  return parts.join(' · ');
 }
 
-/** The delay-event view: notice clock, facts, damages, and the next step. */
+/** RFI raised -> reply due -> work needs it -> notice due, as a progress tracker. */
+function chain(data) {
+  const { clock, held, delay, today } = data;
+  const needed = held.map((h) => h.neededBy).filter(Boolean).sort()[0];
+  const steps = [
+    { id: 'raised', label: `Raised ${short(clock.raised)}`, date: clock.raised },
+    { id: 'reply', label: clock.answered ? 'Answered' : `Reply due ${short(clock.due)}`, date: clock.answered ? clock.raised : clock.due },
+  ];
+  if (needed && !clock.answered) steps.push({ id: 'needed', label: `Work needs it ${short(needed)}`, date: needed });
+  if (delay && delay.state !== 'sent') steps.push({ id: 'notice', label: `Notice due ${short(delay.noticeDue)}`, date: delay.noticeDue });
+  if (delay && delay.state === 'sent') steps.push({ id: 'notice', label: 'Notice sent', date: delay.noticeSent });
+  let current = false;
+  return steps.map((s) => {
+    const past = s.date <= today || (s.id === 'reply' && clock.answered);
+    let status = past ? 'visited' : 'unvisited';
+    if (!past && !current) { status = 'current'; current = true; }
+    return { id: s.id, label: s.label, percentageComplete: past ? 100 : 0, status };
+  });
+}
+
+/** A yes/no confirmation before an action that writes to Jira. */
+function Confirm({ open, title, body, yes, onYes, onClose }) {
+  return (
+    <ModalTransition>
+      {open && (
+        <Modal onClose={onClose}>
+          <ModalHeader><ModalTitle>{title}</ModalTitle></ModalHeader>
+          <ModalBody><Text>{body}</Text></ModalBody>
+          <ModalFooter>
+            <Button appearance="subtle" onClick={onClose}>Cancel</Button>
+            <Button appearance="primary" onClick={() => { onClose(); onYes(); }}>{yes}</Button>
+          </ModalFooter>
+        </Modal>
+      )}
+    </ModalTransition>
+  );
+}
+
+/** The delay-event view: notice countdown, money at risk, what happened, and the next step. */
 function DelayView({ data, act, busy, note }) {
+  const [confirm, setConfirm] = useState(false);
   const { facts, draft } = data;
   const d = facts.delayEvent;
-  const lz = noticeLozenge(d);
+  const sent = d.noticeState === 'sent';
+  const passed = d.noticeState === 'passed';
+  const urgent = passed || d.noticeState === 'soon';
   return (
     <Stack space="space.200">
-      <Stack space="space.050">
-        <Heading size="small">Delay notice clock</Heading>
-        <Inline space="space.100" alignBlock="center" shouldWrap>
-          <Lozenge appearance={lz.appearance} isBold>{lz.text}</Lozenge>
-          <Text>Due {fmt(d.noticeDue)}</Text>
-        </Inline>
-        <Text>
-          {facts.contract.form}{facts.contract.clause ? ` ${facts.contract.clause}` : ''}: {facts.contract.noticeDays} calendar days from when the delay became apparent ({fmt(d.becameApparent)}).
-        </Text>
-      </Stack>
-
-      {facts.delayDamages && d.noticeState !== 'sent' && (
-        <SectionMessage appearance="warning" title={`${facts.delayDamages.perDay} per day at risk`}>
+      <Box xcss={card}>
+        <Stack space="space.050">
+          {sent ? (
+            <Inline space="space.100" alignBlock="center"><Lozenge appearance="success" isBold>Notice sent</Lozenge><Text>on {fmt(d.noticeSent)}</Text></Inline>
+          ) : passed ? (
+            <Inline space="space.100" alignBlock="center"><Lozenge appearance="removed" isBold>Deadline passed</Lozenge><Heading size="large">Notice deadline passed</Heading></Inline>
+          ) : (
+            <Inline space="space.100" alignBlock="baseline">
+              <Heading size="xlarge">{plural(d.daysLeftToGiveNotice, 'day')}</Heading>
+              <Text>to give notice</Text>
+              {urgent && <Lozenge appearance="removed" isBold>urgent</Lozenge>}
+            </Inline>
+          )}
           <Text>
-            Held for {plural(d.calendarDaysHeldSoFar, 'day')} so far: {facts.delayDamages.soFar} in delay damages if this pushes out completion. That is the contract rate, which is why the notice matters.
+            Due <Strong>{fmt(d.noticeDue)}</Strong> · {facts.contract.form}{facts.contract.clause ? ` ${facts.contract.clause}` : ''} · {facts.contract.noticeDays} calendar days from {fmt(d.becameApparent)}
           </Text>
-        </SectionMessage>
-      )}
+          {facts.delayDamages && !sent && (
+            <Text><Strong>{facts.delayDamages.soFar} so far</Strong> · {facts.delayDamages.perDay} a day in delay damages if this pushes out completion</Text>
+          )}
+        </Stack>
+      </Box>
 
-      <Stack space="space.050">
-        <Heading size="small">What happened</Heading>
+      <Section title="What happened" tip={TIPS.notice}>
         {facts.rfi && (
           <Inline space="space.100" alignBlock="center" shouldWrap>
+            <Lozenge appearance={facts.rfi.answered ? 'success' : 'removed'}>{facts.rfi.answered ? 'answered' : 'unanswered'}</Lozenge>
             <Link href={`/browse/${facts.rfi.key}`}>{facts.rfi.key}</Link>
             <Text>{facts.rfi.summary || ''}</Text>
           </Inline>
         )}
         {facts.rfi?.due && (
-          <Text>Answer due {fmt(facts.rfi.due)}{facts.rfi.answered ? '; now answered' : `; ${plural(facts.rfi.businessDaysOverdue, 'business day')} overdue`}.</Text>
+          <Text>The answer was due {fmt(facts.rfi.due)}{facts.rfi.answered ? '; it has now been answered.' : `; it is ${plural(facts.rfi.businessDaysOverdue, 'business day')} overdue.`}</Text>
         )}
         <Inline space="space.100" alignBlock="center" shouldWrap>
           <Lozenge appearance="removed">held</Lozenge>
           <Link href={`/browse/${facts.heldWork.key}`}>{facts.heldWork.key}</Link>
           <Text>{facts.heldWork.summary || ''}</Text>
         </Inline>
-        {facts.heldWork.neededBy && <Text>Needed the answer by {fmt(facts.heldWork.neededBy)}.</Text>}
+        {facts.heldWork.neededBy && <Text>It needed the answer by {fmt(facts.heldWork.neededBy)}, so the delay became apparent that day.</Text>}
+      </Section>
+
+      <Section title="Notice draft">
+        <Box xcss={card}>
+          {draft?.url ? (
+            <Inline space="space.100" alignBlock="center" shouldWrap>
+              <Icon glyph="page" label="Confluence page" />
+              <Text>Saved to Confluence{draft.savedOn ? ` on ${fmt(draft.savedOn)}` : ''}: <Link href={draft.url} openNewTab>{draft.title || 'open the draft'}</Link></Text>
+            </Inline>
+          ) : draft ? (
+            <Text>Saved as a comment on this work item (Confluence wasn't available).</Text>
+          ) : (
+            <Inline space="space.100" alignBlock="center" shouldWrap>
+              <Icon glyph="rovo-chat" label="Rovo" />
+              <Text>No draft yet. Open Rovo, choose <Strong>Site Clock</Strong> and ask: "Draft the delay notice for {data.key}".</Text>
+            </Inline>
+          )}
+        </Box>
+      </Section>
+
+      {!sent && (
+        <Inline space="space.100" alignBlock="center">
+          <Button appearance="primary" isDisabled={busy} onClick={() => setConfirm(true)}>Mark notice sent</Button>
+          {busy && <Spinner size="small" label="Saving" />}
+        </Inline>
+      )}
+      {note && <SectionMessage appearance="success"><Text>{note}</Text></SectionMessage>}
+      <Confirm
+        open={confirm}
+        title="Mark the notice as sent?"
+        body={`This records today as the day the delay notice for ${data.key} was given, stops the countdown and adds a comment. Do this once the signed notice has gone to the superintendent.`}
+        yes="Mark sent"
+        onYes={() => act('markNoticeSent', () => 'Recorded: notice sent today. The countdown has stopped.')}
+        onClose={() => setConfirm(false)}
+      />
+      <Text color="color.text.subtlest">{facts.disclaimer}</Text>
+    </Stack>
+  );
+}
+
+/** The RFI view. */
+function RfiView({ data, act, busy, note, load }) {
+  const [answer, setAnswer] = useState('');
+  const { matches, clock, held } = data;
+  const refCount = data.refs.spec.length + data.refs.dwg.length;
+  const lz = data.lozenge;
+  return (
+    <Stack space="space.200">
+      <Stack space="space.100">
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Lozenge appearance={lz.type} isBold>{lz.label}</Lozenge>
+          <Text><Strong>{headline(data)}</Strong></Text>
+        </Inline>
+        <ProgressTracker label="RFI timeline" items={chain(data)} spacing="compact" />
       </Stack>
 
-      <Stack space="space.050">
-        <Heading size="small">Next step</Heading>
-        {draft?.url ? (
-          <Text>Draft notice saved: <Link href={draft.url} openNewTab>{draft.title || 'open in Confluence'}</Link></Text>
-        ) : draft ? (
-          <Text>Draft notice saved as a comment on this work item.</Text>
+      <Section title="Answer">
+        {data.answer ? (
+          <Box xcss={card}><Text>{data.answer}</Text></Box>
+        ) : clock.answered ? (
+          <Text>Marked answered (no answer text recorded).</Text>
         ) : (
-          <Text>Open Rovo, choose the Site Clock agent and ask: "Draft the delay notice for {data.key}". It writes the notice from these facts and can save it as a Confluence draft.</Text>
+          <Stack space="space.100">
+            <TextArea id="answer" placeholder="Paste the designer's answer here when it arrives" value={answer} onChange={(e) => setAnswer(e.target.value)} />
+            <Inline space="space.100" alignBlock="center">
+              <Button appearance="primary" isDisabled={busy || !answer.trim()} onClick={() => act('recordAnswer', () => { setAnswer(''); return 'Answer recorded: the reply clock has stopped and any held-up work is clear.'; }, { answer })}>Record answer</Button>
+              {busy && <Spinner size="small" label="Saving" />}
+            </Inline>
+          </Stack>
         )}
-        {d.noticeState !== 'sent' && (
-          <Box>
-            <Button appearance="primary" isDisabled={busy} onClick={() => act('markNoticeSent', () => 'Recorded the notice as sent today.')}>Mark notice sent</Button>
-          </Box>
+        {note && <SectionMessage appearance="success"><Text>{note}</Text></SectionMessage>}
+      </Section>
+
+      <Section title="Answered before?" tip={TIPS.before}>
+        {matches.length ? (
+          <SectionMessage appearance="warning" title={`Probably answered in ${matches[0].id}: check before sending`}>
+            <Stack space="space.150">
+              {matches.map((m) => (
+                <Stack key={m.id} space="space.050">
+                  <Inline space="space.100" alignBlock="center" shouldWrap>
+                    <Link href={`/browse/${m.id}`}>{m.id}</Link>
+                    <Text>{m.summary.replace(/^RFI-\d+\s*/, '')}</Text>
+                  </Inline>
+                  <Inline space="space.100" alignBlock="center" shouldWrap>
+                    <Lozenge appearance={m.answered ? 'success' : 'default'}>{m.answered ? 'answered' : m.status || 'open'}</Lozenge>
+                    <Text>{m.strength} match{m.shared.length ? `: same ${m.shared.join(', ')}` : ''}</Text>
+                  </Inline>
+                  {m.answer && <Text><Strong>Answer:</Strong> {m.answer}</Text>}
+                </Stack>
+              ))}
+            </Stack>
+          </SectionMessage>
+        ) : (
+          <Text>No earlier RFI in {data.projectKey} asks this.</Text>
         )}
-        {note && <SectionMessage appearance="information"><Text>{note}</Text></SectionMessage>}
-      </Stack>
-      <Text>{facts.disclaimer}</Text>
+      </Section>
+
+      <Section title="Holds up" tip={TIPS.held}>
+        {held.length ? (
+          held.map((h) => {
+            const l = heldLine(h);
+            return (
+              <Stack key={h.key} space="space.025">
+                <Inline space="space.100" alignBlock="center" shouldWrap>
+                  <Lozenge appearance={l.appearance} isBold={h.state !== 'ok'}>{l.tag}</Lozenge>
+                  <Link href={`/browse/${h.key}`}>{h.key}</Link>
+                  <Text>{h.summary}</Text>
+                </Inline>
+                <Text>{l.text}</Text>
+                {data.damagesPerDay > 0 && ['held', 'late'].includes(h.state) && (
+                  <Text><Strong>{money(data.damagesPerDay)} a day</Strong> in delay damages if this pushes out completion.</Text>
+                )}
+              </Stack>
+            );
+          })
+        ) : (
+          <Text>No work linked. Link the work this RFI holds up with "blocks" to see its slack.</Text>
+        )}
+        {data.delay && (
+          <Inline space="space.100" alignBlock="center" shouldWrap>
+            <Text>Delay event</Text>
+            <Link href={`/browse/${data.delay.key}`}>{data.delay.key}</Link>
+            <Text>{data.delay.state === 'sent' ? 'notice sent' : `notice due ${fmt(data.delay.noticeDue)}`}</Text>
+          </Inline>
+        )}
+      </Section>
+
+      <Section title="References">
+        {refCount ? (
+          <TagGroup>
+            {data.refs.spec.map((s) => <Tag key={s} text={`Spec ${s}`} color="blueLight" />)}
+            {data.refs.dwg.map((d) => <Tag key={d} text={`Dwg ${d}`} color="purpleLight" />)}
+          </TagGroup>
+        ) : (
+          <Text>No spec sections or drawing numbers found in this RFI.</Text>
+        )}
+      </Section>
+
+      <Box>
+        <Button appearance="subtle" iconBefore="refresh" onClick={load}>Refresh</Button>
+      </Box>
     </Stack>
   );
 }
 
 const App = () => {
-  const [answer, setAnswer] = useState('');
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -129,6 +318,7 @@ const App = () => {
   /** Run a resolver action, then reload. */
   const act = async (name, done, payload) => {
     setBusy(true);
+    setNote(null);
     try {
       const r = await invoke(name, payload);
       if (done) setNote(done(r));
@@ -140,128 +330,33 @@ const App = () => {
     }
   };
 
-  if (error) return <SectionMessage appearance="error" title="Site Clock couldn't load"><Text>{error}</Text></SectionMessage>;
+  if (error) {
+    return (
+      <SectionMessage appearance="error" title="Site Clock couldn't load this work item">
+        <Text>{error.replace(/^Error:\s*/, '')}</Text>
+        <Button appearance="link" onClick={load}>Try again</Button>
+      </SectionMessage>
+    );
+  }
   if (!data) return <Spinner label="Loading Site Clock" />;
 
   if (data.kind === 'delay') return <DelayView data={data} act={act} busy={busy} note={note} />;
-
-  if (!data.isRfi) {
-    return (
-      <Stack space="space.150">
-        <Text>Site Clock tracks RFIs. Mark this work item as an RFI to check it against earlier RFIs and start its reply clock.</Text>
-        <Inline space="space.100" shouldWrap>
-          <Button appearance="primary" isDisabled={busy} onClick={() => act('markAsRfi')}>Mark as RFI</Button>
-          <Button isDisabled={busy} onClick={() => act('addSampleRfis', (r) => r.note || `Added the sample project to ${data.projectKey}: ${r.created} work items${r.opened?.length ? `, including delay event ${r.opened.join(', ')}` : ''}. Open Site Clock in the project sidebar to see the RFI log.`)}>
-            Add sample RFIs
-          </Button>
-        </Inline>
-        {busy && <Spinner label="Working" />}
-        {note && <SectionMessage appearance="information"><Text>{note}</Text></SectionMessage>}
-      </Stack>
-    );
-  }
-
-  const { matches, clock, held } = data;
-  const lz = clockLozenge(clock);
-  const refCount = data.refs.spec.length + data.refs.dwg.length;
+  if (data.isRfi) return <RfiView data={data} act={act} busy={busy} note={note} load={load} />;
 
   return (
-    <Stack space="space.200">
-      {/* 1. Answered before? */}
-      {matches.length ? (
-        <SectionMessage appearance="warning" title={`Possibly answered before in ${matches[0].id}`}>
-          <Stack space="space.150">
-            {matches.map((m) => (
-              <Stack key={m.id} space="space.050">
-                <Inline space="space.100" alignBlock="center" shouldWrap>
-                  <Link href={`/browse/${m.id}`}>{m.id}</Link>
-                  <Text>{m.summary.replace(/^RFI-\d+\s*/, '')}</Text>
-                </Inline>
-                <Inline space="space.100" alignBlock="center" shouldWrap>
-                  <Lozenge appearance={m.answered ? 'success' : 'default'}>{m.answered ? 'answered' : m.status || 'open'}</Lozenge>
-                  <Text>{m.strength} match{m.shared.length ? `: same ${m.shared.join(', ')}` : ''}</Text>
-                </Inline>
-                {m.answer && <Text><Strong>Answer:</Strong> {m.answer}</Text>}
-              </Stack>
-            ))}
-          </Stack>
-        </SectionMessage>
-      ) : (
-        <SectionMessage appearance="success" title="No earlier RFI asks this"><Text>Checked against the other RFIs in {data.projectKey}.</Text></SectionMessage>
-      )}
-
-      {/* 2. Reply clock. */}
-      <Stack space="space.050">
-        <Heading size="small">Reply clock</Heading>
-        <Inline space="space.100" alignBlock="center" shouldWrap>
-          <Lozenge appearance={lz.appearance} isBold>{lz.text}</Lozenge>
-          <Text>Due {fmt(clock.due)}</Text>
-        </Inline>
-        <Text>
-          Raised {fmt(clock.raised)}
-          {clock.dueFromField ? '; due date set by hand on the work item' : `; ${data.replyDays} business days, weekends and public holidays skipped`}
-        </Text>
-      </Stack>
-
-      {/* 3. What it holds up. */}
-      <Stack space="space.050">
-        <Heading size="small">Holds up</Heading>
-        {held.length ? (
-          held.map((h) => {
-            const l = heldLine(h);
-            return (
-              <Stack key={h.key} space="space.025">
-                <Inline space="space.100" alignBlock="center" shouldWrap>
-                  <Lozenge appearance={l.appearance} isBold={h.state !== 'ok'}>{l.tag}</Lozenge>
-                  <Link href={`/browse/${h.key}`}>{h.key}</Link>
-                  <Text>{h.summary}</Text>
-                </Inline>
-                <Text>{l.text}</Text>
-                {data.damagesPerDay > 0 && ['held', 'late'].includes(h.state) && (
-                  <Text><Strong>{money(data.damagesPerDay)} per day</Strong> in delay damages if this pushes out completion.</Text>
-                )}
-              </Stack>
-            );
-          })
-        ) : (
-          <Text>No work linked. Link the work this RFI holds up with "blocks" to see its slack.</Text>
-        )}
-      </Stack>
-
-      {/* 4. The answer: shown when answered, recorded here when it arrives. */}
-      <Stack space="space.050">
-        <Heading size="small">Answer</Heading>
-        {data.answer ? (
-          <Text>{data.answer}</Text>
-        ) : clock.answered ? (
-          <Text>Marked answered (no answer text recorded).</Text>
-        ) : (
-          <Stack space="space.100">
-            <TextArea id="answer" placeholder="Paste the designer's answer" value={answer} onChange={(e) => setAnswer(e.target.value)} />
-            <Box>
-              <Button isDisabled={busy || !answer.trim()} onClick={() => act('recordAnswer', () => { setAnswer(''); return 'Answer recorded; the reply clock has stopped.'; }, { answer })}>Record answer</Button>
-            </Box>
-            {note && <SectionMessage appearance="information"><Text>{note}</Text></SectionMessage>}
-          </Stack>
-        )}
-      </Stack>
-
-      {/* 5. References found in the question. */}
-      <Stack space="space.050">
-        <Heading size="small">References</Heading>
-        {refCount ? (
-          <TagGroup>
-            {data.refs.spec.map((s) => <Tag key={s} text={`Spec ${s}`} color="blueLight" />)}
-            {data.refs.dwg.map((d) => <Tag key={d} text={`Dwg ${d}`} color="purpleLight" />)}
-          </TagGroup>
-        ) : (
-          <Text>No spec sections or drawing numbers found in this RFI.</Text>
-        )}
-      </Stack>
-
-      <Box>
-        <Button appearance="subtle" onClick={load}>Refresh</Button>
-      </Box>
+    <Stack space="space.150">
+      <Text>
+        Site Clock tracks <Tooltip content={TIPS.rfi}><Text><Strong>RFIs</Strong></Text></Tooltip>, the work they hold up and the contract notice deadlines that follow.
+      </Text>
+      <Text>Mark this work item as an RFI to check it against earlier RFIs and start its reply clock, or add a sample project to see the whole story.</Text>
+      <Inline space="space.100" shouldWrap>
+        <Button appearance="primary" isDisabled={busy} onClick={() => act('markAsRfi')}>Mark as RFI</Button>
+        <Button isDisabled={busy} onClick={() => act('addSampleRfis', (r) => r.note || `Added the sample project (Tower 3, Adelaide CBD) to ${data.projectKey}: ${r.created} work items${r.opened?.length ? `, including delay event ${r.opened.join(', ')}` : ''}. Open Site Clock in the project sidebar to see it.`)}>
+          Add sample project
+        </Button>
+        {busy && <Spinner size="small" label="Working" />}
+      </Inline>
+      {note && <SectionMessage appearance="success"><Text>{note}</Text></SectionMessage>}
     </Stack>
   );
 };

@@ -18,7 +18,7 @@ export const CONTRACT_FORMS = {
 };
 
 export const DEFAULT_SETTINGS = {
-  contractName: 'Tower 2 main contract',
+  contractName: 'Main contract',
   contractForm: 'AS 4000',
   // Business days the designer has to answer an RFI.
   replyDays: 7,

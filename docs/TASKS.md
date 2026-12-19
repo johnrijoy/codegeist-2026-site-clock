@@ -37,24 +37,25 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 - [ ] Optional: about 15 more engine tests + 1,000-RFI timing line in the README
 
 ## From the rival teardown (2026-12-19; event folder research/rival-teardown-2026-12-19.md)
-- [ ] Status lozenge on the side panel (issueContext dynamicProperties)
-- [ ] rovo:mcp for the 4 actions + mcp/skill.md (try development first; drop if production refuses)
-- [ ] JQL index (jira:entityProperty) + RFI state in the property
+- [x] (2026-12-19) Status lozenge on the side panel (issueContext dynamicProperties)
+- [x] (2026-12-19) rovo:mcp for the 4 actions, in development and production (production 2.2.0)
+- [ ] mcp/skill.md (how an MCP client should use the 4 tools)
+- [x] (2026-12-19) JQL index (jira:entityProperty) + RFI state in the property (checked: siteClockState = holding)
 - [ ] README for judges: start here, who computes what, real vs sample, comparison, status, quality evidence, screenshot grid
 - [ ] Optional: about 20 golden date tests computed with Python
 - [ ] Optional: workflow validator "delay notice still owed"
 
 ## Game-changers and polish (2026-12-19; event folder research/m4-plan-2026-12-19.md). Feature freeze Mon Dec 21 16:00 ACDT
-- [ ] G3 Money meter on the project page + chase list ranked by $/day
+- [x] (2026-12-19) G3 Money meter on the project page + Needs action list (ranked: notices, then held work, then overdue)
 - [ ] G1 Spec check: sample spec page in Confluence; panel and agent cite "probably answered in Spec §"
 - [ ] Optional: G2 claim-ready delay record (Confluence page per delay event)
-- [ ] Polish 4a: own icon + one tagline (app, agent, README, Devpost, video)
-- [ ] Polish 4b: chain tracker (ProgressTracker), headline line, fixed section order, one primary button, confirm modal, tooltips on jargon
-- [ ] Polish 4c: project page stat tiles + $ chart + tabs (Needs action / All RFIs / Delays / Settings) + contract Select + first-run EmptyState
-- [ ] Polish 4d: delay panel countdown, money line, draft card
+- [x] (2026-12-19) Polish 4a: own icon (panel, project page) + tagline in the app. Still to use the tagline in README, Devpost, video; agent icon not allowed (lint)
+- [x] (2026-12-19) Polish 4b: chain tracker (ProgressTracker), headline line, fixed section order, one primary button, confirm modal, tooltips on jargon
+- [x] (2026-12-19) Polish 4c: project page stat tiles + $ chart + tabs (Needs action / All RFIs / Delays / Settings) + contract Select + first-run EmptyState
+- [x] (2026-12-19) Polish 4d: delay panel countdown, money line, draft card
 - [ ] Polish 4e (P2): Confluence notice as a letter
 - [ ] Polish 4f (P2): Rovo icon, starters, "Based on:" keys
-- [ ] Polish 4g: one sample story (Tower 3, Adelaide CBD); contract name follows the project
+- [x] (2026-12-19) Polish 4g: one sample story (Tower 3, Adelaide CBD); contract name follows the project
 - [ ] Polish 4h: one wording and format pass; plain error messages
 - [ ] Polish 4i: robustness (Jira-only install, no edit permission, team-managed, no Blocks link)
 - [ ] Polish 4j: README header and grid; Devpost gallery (3:2, captions); video polish
@@ -68,7 +69,7 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 - [x] Node 24 runtime (the template's nodejs26.x is rejected by CLI 14.2).
 - [x] "Check now" acts as the clicking user; the daily trigger acts as the app (README says so).
 - [ ] Rovo lists the Site Clock agent twice when installed in Jira and Confluence (one per installation). Check whether the production install link behaves the same; mention in the README or the video.
-- [ ] Sample contract name is "Tower 2 main contract" in every project; fine for the demo.
+- [x] (2026-12-19) Sample contract name: "Tower 3 main works, Adelaide CBD" for the sample; real projects default to "Main contract".
 - [ ] Optional: CSV import of a Procore/Aconex RFI log ("works alongside") if M4 has time.
 
 ## M4 progress
@@ -77,6 +78,7 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 - [x] (2026-12-17) Video script drafted (event folder: research/video-script.md)
 - [x] (2026-12-17) Public GitHub repo: https://github.com/johnrijoy/codegeist-2026-site-clock
 - [x] (2026-12-17) Distribution on (sharing with anyone; Jira + Confluence); link in the event folder research/install-link.txt and the submission draft
+- [ ] Forge deploys fail at random ("Agent not allowed", "errors in the app code") with an unchanged manifest: retry, up to 3-4 times, a minute apart
 - [ ] Second-site install test from the link (both apps; check the duplicate agent)
 - [ ] Record the video; README screenshots
 

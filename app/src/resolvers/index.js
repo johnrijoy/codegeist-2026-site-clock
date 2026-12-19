@@ -10,10 +10,11 @@ import { refs, addBusinessDays } from '../lib/rfi';
 import { getSettings, saveSettings, todayIn, CONTRACT_FORMS } from '../lib/settings';
 import {
   RFI_LABEL, ANSWERED_LABEL, DELAY_LABEL, PROP, RFI_FIELDS, clockFor, heldFor, rfiLog, checkProject, questionOf,
-  propOf, delayFacts, markNoticeSent, recordAnswer,
+  propOf, delayFacts, markNoticeSent, recordAnswer, delayForRfi, setProp,
 } from '../lib/model';
+import { rfiLozenge } from '../lib/status';
 import { matchesFor } from '../lib/match';
-import { SAMPLE_LABEL, SAMPLE_ACTIVITIES, SAMPLE_RFIS, SAMPLE_DAMAGES_PER_DAY, adf } from '../lib/demo';
+import { SAMPLE_LABEL, SAMPLE_ACTIVITIES, SAMPLE_RFIS, SAMPLE_DAMAGES_PER_DAY, SAMPLE_CONTRACT, adf } from '../lib/demo';
 
 const resolver = new Resolver();
 
@@ -54,9 +55,10 @@ resolver.define('getPanel', async ({ context }) => {
   const matches = await matchesFor(projectKey, key, question);
   const clock = clockFor(issue, settings, today);
   const held = await heldFor(issue, clock, settings, today);
+  const delay = clock.answered ? null : await delayForRfi(projectKey, key, settings);
   return {
-    key, kind: 'rfi', isRfi, projectKey, today, refs: refs(question), matches, clock, held, answer,
-    replyDays: settings.replyDays, damagesPerDay: settings.damagesPerDay,
+    key, kind: 'rfi', isRfi, projectKey, today, refs: refs(question), matches, clock, held, answer, delay,
+    lozenge: rfiLozenge(clock, held), replyDays: settings.replyDays, damagesPerDay: settings.damagesPerDay,
   };
 });
 
@@ -72,10 +74,13 @@ resolver.define('markNoticeSent', async ({ context }) => {
 
 /** Add the "rfi" label to the current work item, so Site Clock treats it as an RFI. */
 resolver.define('markAsRfi', async ({ context }) => {
-  await jira(route`/rest/api/3/issue/${context.extension.issue.key}`, {
+  const key = context.extension.issue.key;
+  await jira(route`/rest/api/3/issue/${key}`, {
     method: 'PUT',
     body: JSON.stringify({ update: { labels: [{ add: RFI_LABEL }] } }),
   });
+  const issue = await jira(route`/rest/api/3/issue/${key}?fields=labels&properties=${PROP}`);
+  await setProp(key, { ...propOf(issue), kind: 'rfi', state: 'open' });
   return { ok: true };
 });
 
@@ -116,7 +121,9 @@ resolver.define('addSampleRfis', async ({ context }) => {
 
   let settings = await getSettings(projectKey);
   // A new project gets the sample contract's delay damages rate, so the money at risk shows. Saved settings stay.
-  if (!settings.saved) settings = { ...(await saveSettings(projectKey, { ...settings, damagesPerDay: SAMPLE_DAMAGES_PER_DAY })), saved: true };
+  if (!settings.saved) {
+    settings = { ...(await saveSettings(projectKey, { ...settings, contractName: SAMPLE_CONTRACT, damagesPerDay: SAMPLE_DAMAGES_PER_DAY })), saved: true };
+  }
   const today = todayIn(settings.timeZone);
   const bd = (n) => addBusinessDays(today, n, settings.holidays);
 
@@ -155,10 +162,7 @@ resolver.define('addSampleRfis', async ({ context }) => {
   for (const [i, r] of SAMPLE_RFIS.entries()) {
     const key = rfis[i]?.key;
     if (!key) continue;
-    await jira(route`/rest/api/3/issue/${key}/properties/${PROP}`, {
-      method: 'PUT',
-      body: JSON.stringify({ raised: bd(r.raised), dueSetByApp: true }),
-    });
+    await setProp(key, { kind: 'rfi', raised: bd(r.raised), dueSetByApp: true });
     if (r.blocks && actKey[r.blocks]) {
       await jira(route`/rest/api/3/issueLink`, {
         method: 'POST',

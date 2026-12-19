@@ -2,6 +2,16 @@
 
 Newest first. Public: what was built, measured and decided. No secrets, costs, account details or private strategy.
 
+## 2026-12-19: Status at a glance, the money meter, JQL and MCP
+- **Status lozenge** (`src/context.js`, `src/lib/status.js`): the Site Clock entry in the side panel shows the state without being opened: "Holding up work", "2 days overdue", "5 days to reply", "Answered", "Notice in 26 days", "Notice deadline passed", "Notice sent".
+- **JQL** (`jira:entityProperty`): the `site-clock` property is indexed, so Jira search finds the app's state: `siteClockState = holding`, `siteClockKind = delay AND siteClockNoticeDue <= 7d`, `siteClockRfi = TW3-9`. The project check keeps `state`, `replyDue` and `noticeDue` current; recording an answer or marking a notice sent updates them at once.
+- **MCP** (`rovo:mcp`): the agent's four actions are also MCP tools, for Claude, IDEs and other MCP clients through Atlassian's MCP server.
+- **Project page:** stat tiles led by delay damages at risk so far, a Needs action list (what to do next, in order: notices whose deadline has passed, notices due soonest, RFIs holding up work, overdue RFIs, then RFIs with little slack), a chart of RFIs by state, separate tabs for all RFIs and for delays and notices, and a first-run screen with "Add sample project".
+- **RFI panel:** a status line, a tracker (raised, reply due, work needs it, notice), one primary button, a confirm dialog and tooltips on the jargon. **Delay panel:** a countdown in days, the money line, what happened, and a notice-draft card.
+- **Own icon**, and one sample story: Tower 3, Adelaide CBD.
+- **Tested** on the dev site with a fresh project (TW3): sample added, the tiles show $24,000 at risk, Needs action lists the delay notice then the RFI to chase, the lozenges show on the RFI and the delay event, the JQL searches return the right items. 14 unit tests pass (4 new for the status words and the Needs action order).
+- **Deploys:** development 4.7.0 and production 2.2.0. Forge deploys failed at random ("Agent not allowed", "errors in the app code") with an unchanged manifest and passed on a retry. Lint warns that `app.rovo` will be required for `rovo:mcp` from 5 Jan 2027, but CLI 14.2 rejects that field today.
+
 ## 2026-12-16 (late night): M3 done, plus the judge-review fixes
 - **Delay events** (`src/lib/delay.js`, `src/lib/model.js`): when an unanswered RFI holds up work past its needed-by date, the project check opens a delay event. It is a work item labelled `delay-event`, linked (Relates) to the RFI and the held work. Its Due date is the notice deadline (calendar days from when the delay became apparent, with the period and clause from the contract settings), and the facts sit in its `site-clock` property. Each RFI and work-item pair opens one event only. The daily trigger and "Check now" both run the check.
 - **Notice periods checked** against public sources:

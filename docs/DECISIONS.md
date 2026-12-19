@@ -34,3 +34,11 @@ Format: date, decision, why, alternatives considered.
 
 ## 2026-12-17: Agent prompt in a file
 The production deploy rejected the agent with an inline prompt ("Agent not allowed"); a prompt in a resource file deploys. Keep the prompt in `app/src/prompts/agent-prompt.txt`.
+
+## 2026-12-19: App state in an indexed issue property
+- **Decision:** each RFI and delay event keeps its state (`kind`, `state`, `replyDue`, `noticeDue`, `rfi`) in the `site-clock` issue property, indexed for JQL. The project check and each action keep it current; the side-panel lozenge reads the same rules (`src/lib/status.js`).
+- **Why:** teams can filter, build boards and dashboards, and set up automation on the app's state with Jira's own tools, with no custom fields or admin setup.
+- **Alternatives:** custom fields (need an admin, and differ by project type); labels only (already used for rfi and delay-event, but they can't hold dates).
+
+## 2026-12-19: Deploy retries
+"Agent not allowed" was not always the manifest: the same manifest failed and then deployed. Retry a failed deploy 3-4 times, a minute apart, before changing the manifest.
