@@ -7,6 +7,7 @@ Newest first. Public: what was built, measured and decided. No secrets, costs, a
 - **Sample:** "Add sample project" also saves a short spec extract to Confluence. RFI-021 (terrace balustrade above planters) is answered by clause 05 52 00 cl. 2.3; RFI-019 (riser sleeves) matches nothing, as it should.
 - New scopes `read:page:confluence` and `search:confluence` (a major version: development 5.0.0, production 3.0.0). Without Confluence the section is hidden.
 - Tested on the dev site in project TW4. 17 tests pass (3 new).
+- **Plain error messages:** permission, not-found, busy and project-type errors from Jira or Confluence now read as what to do next, instead of a status code. Development 5.1.0, production 3.1.0.
 
 ## 2026-12-19: Status at a glance, the money meter, JQL and MCP
 - **Status lozenge** (`src/context.js`, `src/lib/status.js`): the Site Clock entry in the side panel shows the state without being opened: "Holding up work", "2 days overdue", "5 days to reply", "Answered", "Notice in 26 days", "Notice deadline passed", "Notice sent".

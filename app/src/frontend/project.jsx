@@ -16,7 +16,7 @@ import ForgeReconciler, {
   SectionMessage, Select, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, TextArea, Textfield, Tooltip, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { fmt, short, plural, money, TIPS } from './format';
+import { fmt, short, plural, money, TIPS, plain } from './format';
 import { rfiState, rfiLozenge, delayLozenge, nextStep } from '../lib/status';
 
 /** Sort order: held or late work first, then overdue, then by days left. */
@@ -146,7 +146,7 @@ function Log() {
 
   const load = useCallback(() => {
     setError(null);
-    invoke('getLog').then(setData).catch((e) => setError(String(e.message || e)));
+    invoke('getLog').then(setData).catch((e) => setError(plain(e)));
   }, []);
   useEffect(load, [load]);
 
@@ -157,7 +157,7 @@ function Log() {
       setNote(done(await invoke(name)));
       load();
     } catch (e) {
-      setError(String(e.message || e));
+      setError(plain(e));
     } finally {
       setBusy(false);
     }
@@ -280,7 +280,7 @@ function Settings() {
     invoke('getSettings').then((d) => {
       setData(d);
       setForm({ ...d.settings, holidays: d.settings.holidays.join('\n') });
-    }).catch((e) => setError(String(e.message || e)));
+    }).catch((e) => setError(plain(e)));
   }, []);
 
   if (error) return <SectionMessage appearance="error" title="Couldn't load settings"><Text>{error}</Text></SectionMessage>;
@@ -301,7 +301,7 @@ function Settings() {
       setForm({ ...r.settings, holidays: r.settings.holidays.join('\n') });
       setSaved('Saved. Reply clocks and notice deadlines in this project now use these settings.');
     } catch (e) {
-      setError(String(e.message || e));
+      setError(plain(e));
     }
   };
 

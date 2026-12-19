@@ -28,3 +28,14 @@ export const TIPS = {
   notice: 'Most construction contracts say the builder must give written notice of a delay within a set number of days, or may lose the right to claim more time or money. This is that deadline.',
   damages: 'Delay damages (liquidated damages): the fixed amount per day the contract charges the builder if completion is late. Set on the project page.',
 };
+
+/** A plain-English message for an error from the app's backend (Jira or Confluence status codes are common on a new site). */
+export function plain(e) {
+  const m = String(e?.message || e || '').replace(/^Error:\s*/, '');
+  if (/(Jira|Confluence) 40[13]\b/.test(m)) return 'You don\'t have permission for this in Jira or Confluence. Ask an admin for Browse, Create and Edit permission on this project, then try again.';
+  if (/Jira 404\b/.test(m)) return 'Jira couldn\'t find this work item or project. It may have been deleted or moved.';
+  if (/(Jira|Confluence) 429\b/.test(m)) return 'Jira is busy right now. Wait a minute, then try again.';
+  if (/(Jira|Confluence) 5\d\d\b/.test(m)) return 'Jira had a temporary problem. Try again in a moment.';
+  if (/Jira 400\b/.test(m) && /issuetype|issue type/i.test(m)) return 'This project\'s work-item types don\'t accept the fields Site Clock sets. Try a business (work management) project.';
+  return m.length > 240 ? `${m.slice(0, 237)}...` : m || 'Something went wrong. Try again.';
+}

@@ -48,6 +48,7 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 ## Plan to submission, fitted to the usage limit (set 2026-12-19)
 The weekly limit was 81% used on Sat Dec 19 and resets Sun Dec 20 23:30 ACDT. Before the reset, essentials only; after it, the freeze work.
 - [x] Sat: G1 spec check built and deployed (fitted in the Saturday budget)
+- [x] Sat: plain error messages; video slides (event folder research/video-slides.html)
 - [x] Sat: README for judges, MCP guide, video script and submission draft updated for the new screens
 - [ ] Sun (you): create a second Atlassian site, open the install link, install in Jira (+ Confluence). Check: Site Clock page, Add sample project, panels, Rovo agent (listed once or twice?)
 - [ ] Mon morning (after the reset): switch the dev site to the production install (uninstall development, install production) so the video has no DEV badges; final QA on a fresh project (4k); fix only what breaks
@@ -66,7 +67,7 @@ The weekly limit was 81% used on Sat Dec 19 and resets Sun Dec 20 23:30 ACDT. Be
 - [ ] Polish 4e (P2): Confluence notice as a letter
 - [ ] Polish 4f (P2): Rovo icon, starters, "Based on:" keys
 - [x] (2026-12-19) Polish 4g: one sample story (Tower 3, Adelaide CBD); contract name follows the project
-- [ ] Polish 4h: one wording and format pass; plain error messages
+- [x] (2026-12-19) Polish 4h: plain error messages (permission, not found, busy, project type); wording pass done with the new screens
 - [ ] Polish 4i: robustness (Jira-only install, no edit permission, team-managed, no Blocks link)
 - [ ] Polish 4j: README header and grid; Devpost gallery (3:2, captions); video polish
 - [ ] Polish 4k: final QA pass on a fresh project from the production install (Mon before 16:00)

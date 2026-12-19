@@ -23,7 +23,7 @@ import ForgeReconciler, {
   xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { fmt, short, plural, money, TIPS } from './format';
+import { fmt, short, plural, money, TIPS, plain } from './format';
 
 const card = xcss({
   borderColor: 'color.border',
@@ -330,7 +330,7 @@ const App = () => {
 
   const load = useCallback(() => {
     setError(null);
-    invoke('getPanel').then(setData).catch((e) => setError(String(e.message || e)));
+    invoke('getPanel').then(setData).catch((e) => setError(plain(e)));
   }, []);
   useEffect(load, [load]);
 
@@ -343,7 +343,7 @@ const App = () => {
       if (done) setNote(done(r));
       load();
     } catch (e) {
-      setError(String(e.message || e));
+      setError(plain(e));
     } finally {
       setBusy(false);
     }
