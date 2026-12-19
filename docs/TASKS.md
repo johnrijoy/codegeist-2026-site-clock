@@ -44,6 +44,17 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 - [ ] Optional: about 20 golden date tests computed with Python
 - [ ] Optional: workflow validator "delay notice still owed"
 
+## Game-changers and polish (2026-12-19; event folder research/m4-plan-2026-12-19.md). Feature freeze Mon Dec 21 16:00 ACDT
+- [ ] G3 Money meter on the project page + chase list ranked by $/day
+- [ ] G1 Spec check: sample spec page in Confluence; panel and agent cite "probably answered in Spec §"
+- [ ] Optional: G2 claim-ready delay record (Confluence page per delay event)
+- [ ] Own app icon (app, agent, README, Devpost thumbnail)
+- [ ] Sample story: one project name; contract name follows the project
+- [ ] Empty, loading and error states; one wording pass
+- [ ] Confluence notice formatted as a letter
+- [ ] Optional: Remove sample data button
+- [ ] Devpost gallery images (3:2, captions)
+
 ## Found while building
 - [x] Panel shown automatically: `jira:issueContext` (Apps section of the side panel) on every work item.
 - [ ] Polish: a glance or badge that shows "2 days overdue" without expanding the side panel.
