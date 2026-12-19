@@ -63,7 +63,7 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 
 ## Found while building
 - [x] Panel shown automatically: `jira:issueContext` (Apps section of the side panel) on every work item.
-- [ ] Polish: a glance or badge that shows "2 days overdue" without expanding the side panel.
+- [x] (2026-12-19) Glance or badge: superseded by the status lozenge (B1, polish 4b).
 - [x] Match strength shown as High / Medium.
 - [x] Node 24 runtime (the template's nodejs26.x is rejected by CLI 14.2).
 - [x] "Check now" acts as the clicking user; the daily trigger acts as the app (README says so).
