@@ -48,12 +48,18 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 - [ ] G3 Money meter on the project page + chase list ranked by $/day
 - [ ] G1 Spec check: sample spec page in Confluence; panel and agent cite "probably answered in Spec §"
 - [ ] Optional: G2 claim-ready delay record (Confluence page per delay event)
-- [ ] Own app icon (app, agent, README, Devpost thumbnail)
-- [ ] Sample story: one project name; contract name follows the project
-- [ ] Empty, loading and error states; one wording pass
-- [ ] Confluence notice formatted as a letter
-- [ ] Optional: Remove sample data button
-- [ ] Devpost gallery images (3:2, captions)
+- [ ] Polish 4a: own icon + one tagline (app, agent, README, Devpost, video)
+- [ ] Polish 4b: chain tracker (ProgressTracker), headline line, fixed section order, one primary button, confirm modal, tooltips on jargon
+- [ ] Polish 4c: project page stat tiles + $ chart + tabs (Needs action / All RFIs / Delays / Settings) + contract Select + first-run EmptyState
+- [ ] Polish 4d: delay panel countdown, money line, draft card
+- [ ] Polish 4e (P2): Confluence notice as a letter
+- [ ] Polish 4f (P2): Rovo icon, starters, "Based on:" keys
+- [ ] Polish 4g: one sample story (Tower 3, Adelaide CBD); contract name follows the project
+- [ ] Polish 4h: one wording and format pass; plain error messages
+- [ ] Polish 4i: robustness (Jira-only install, no edit permission, team-managed, no Blocks link)
+- [ ] Polish 4j: README header and grid; Devpost gallery (3:2, captions); video polish
+- [ ] Polish 4k: final QA pass on a fresh project from the production install (Mon before 16:00)
+- [ ] Optional (P3): Remove sample project button
 
 ## Found while building
 - [x] Panel shown automatically: `jira:issueContext` (Apps section of the side panel) on every work item.
