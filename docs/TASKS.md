@@ -36,6 +36,14 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 - [ ] Record the video (cold open with money; audience line; "during construction, before handover")
 - [ ] Optional: about 15 more engine tests + 1,000-RFI timing line in the README
 
+## From the rival teardown (2026-12-19; event folder research/rival-teardown-2026-12-19.md)
+- [ ] Status lozenge on the side panel (issueContext dynamicProperties)
+- [ ] rovo:mcp for the 4 actions + mcp/skill.md (try development first; drop if production refuses)
+- [ ] JQL index (jira:entityProperty) + RFI state in the property
+- [ ] README for judges: start here, who computes what, real vs sample, comparison, status, quality evidence, screenshot grid
+- [ ] Optional: about 20 golden date tests computed with Python
+- [ ] Optional: workflow validator "delay notice still owed"
+
 ## Found while building
 - [x] Panel shown automatically: `jira:issueContext` (Apps section of the side panel) on every work item.
 - [ ] Polish: a glance or badge that shows "2 days overdue" without expanding the side panel.
