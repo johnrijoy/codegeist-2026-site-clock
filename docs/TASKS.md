@@ -57,6 +57,19 @@ The weekly limit was 81% used on Sat Dec 19 and resets Sun Dec 20 23:30 ACDT. Be
 - [ ] Tue: gallery images (the 3 README screenshots), paste the submission (research/submission-draft.md), you submit by 20:00 ACDT
 - Cut unless time is left after Mon QA: G2, 4e, 4f, 4h/4i beyond fixes, golden tests, validator, remove-sample button
 
+## Design polish pass (asked 2026-12-20; do Mon Dec 21 morning after the limit resets, before the 16:00 freeze)
+Ranked by what a judge notices first. Re-shoot the README screenshots after it.
+- [x] (2026-12-20) Guided tour tab on the project page ("Start here: tour" with the sample): every feature in one line, where to find it, links to the sample items
+- [ ] D1 Project page header: app icon + name + tagline + one line of how it works, not a bare heading
+- [x] (2026-12-20) D2 Tracker labels short ("Raised 16 Dec", "Reply due 29 Dec") so they don't wrap; same date format everywhere
+- [ ] D3 Needs action rows: a clear next-step button or link per row (Open, Draft notice in Rovo, Chase)
+- [ ] D4 RFI panel: fixed section order and spacing; hide empty sections; references as tags; one primary button
+- [ ] D5 Settings tab: grouped (Contract, Clocks, Money, Confluence, Holidays) with helper text and a saved confirmation
+- [ ] D6 Dark mode check (tiles, danger tile, lozenges) on the dev site
+- [ ] D7 Confluence notice draft laid out as a letter (heading, reference table, body, signature placeholders) (was 4e)
+- [ ] D8 Rovo starters and "Based on:" keys in answers (was 4f)
+- [ ] D9 Gallery: 4-5 images at 3:2 with captions; README hero image
+
 ## Game-changers and polish (2026-12-19; event folder research/m4-plan-2026-12-19.md). Feature freeze Mon Dec 21 16:00 ACDT
 - [x] (2026-12-19) G3 Money meter on the project page + Needs action list (ranked: notices, then held work, then overdue)
 - [x] (2026-12-19) G1 Spec check: sample spec page in Confluence; panel and agent cite the clause (production 3.0.0)

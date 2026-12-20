@@ -138,6 +138,50 @@ function NeedsAction({ rows, delays, rate }) {
   );
 }
 
+const card = xcss({
+  borderColor: 'color.border',
+  borderStyle: 'solid',
+  borderWidth: 'border.width',
+  borderRadius: 'border.radius.200',
+  padding: 'space.150',
+});
+
+/** The guided tour: each feature in one line, where to find it, and (with the sample) a link to the work item that shows it. */
+function Tour({ rows, delays, projectKey }) {
+  const find = (p) => rows.find((r) => r.summary.startsWith(p));
+  const held = rows.find((r) => !r.answered && (r.held || []).some((h) => h.state === 'held' || h.state === 'late')) || find('RFI-019');
+  const spec = find('RFI-021');
+  const dup = find('RFI-022');
+  const d = delays[0];
+  const steps = [
+    { title: 'Money at risk and what to do next', text: 'The tiles above add up the delay damages at risk. The Needs action tab lists what to do, most urgent first: notices to give, then RFIs to chase.' },
+    { title: 'Reply clock and held-up work', text: 'Every work item labelled "rfi" gets a reply clock in business days. Its side panel (Apps → Site Clock) shows the work it holds up, the slack left and the money per day. The label beside the title shows the state without opening it.', item: held },
+    { title: 'Delay event and its notice deadline', text: 'When an unanswered RFI holds up work past the date it needed the answer, Site Clock opens a delay event: a countdown to the contract notice deadline, the clause, the damages so far, and "Mark notice sent".', item: d },
+    { title: 'Already answered in the spec?', text: 'Site Clock reads the project spec pages in Confluence and quotes the clause that probably answers an open RFI, so the question may not need to go to the designer.', item: spec },
+    { title: 'Asked before?', text: 'A new RFI is matched against earlier ones (wording, spec sections, drawing numbers). The panel shows the earlier answer.', item: dup },
+    { title: 'Rovo drafts the notice', text: `Open Rovo, choose the Site Clock agent and ask: "Draft the delay notice for ${d ? d.key : 'the delay event'}". It writes from Site Clock's facts and saves an unpublished Confluence draft for review.`, item: d },
+    { title: 'Search and automate in Jira', text: `The state is searchable with JQL: siteClockState = holding, or siteClockKind = delay AND siteClockNoticeDue <= 30d. Use it in filters, boards and automation. The same four actions are MCP tools for Claude and other AI clients.`, href: `/issues/?jql=${encodeURIComponent(`project = ${projectKey} AND siteClockState = holding`)}`, link: 'Run the search' },
+  ];
+  return (
+    <Stack space="space.150">
+      <Text>Seven things Site Clock does, and where to see each one.{d ? ' The links open the sample work items.' : ' Add the sample project to get links to examples.'}</Text>
+      {steps.map((st, i) => (
+        <Box key={st.title} xcss={card}>
+          <Stack space="space.050">
+            <Inline space="space.100" alignBlock="center" shouldWrap>
+              <Lozenge appearance="new">{i + 1}</Lozenge>
+              <Heading size="xsmall">{st.title}</Heading>
+            </Inline>
+            <Text>{st.text}</Text>
+            {st.item && <Link href={`/browse/${st.item.key}`}>Open {st.item.key}: {st.item.summary}</Link>}
+            {st.href && <Link href={st.href}>{st.link}</Link>}
+          </Stack>
+        </Box>
+      ))}
+    </Stack>
+  );
+}
+
 function Log() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -181,13 +225,14 @@ function Log() {
   const pending = delays.filter((d) => d.state !== 'sent');
   const rate = data.settings.damagesPerDay || 0;
   const atRisk = pending.reduce((sum, d) => sum + d.exposure.total, 0);
+  const sample = rows.some((r) => /^RFI-0(19|21|22)\b/.test(r.summary));
 
   if (!rows.length) {
     return (
       <EmptyState
         header="Track RFIs and the delays they cause"
         description='Site Clock starts a reply clock on every RFI, shows the work each one holds up, and when a late answer holds up work, opens a delay event with the contract notice deadline. Label a work item "rfi" to start, or add the sample project (Tower 3, Adelaide CBD) to see the whole story in one click.'
-        primaryAction={<Button appearance="primary" isDisabled={busy} onClick={() => act('addSampleRfis', (r) => r.note || `Added the sample project: ${r.created} work items${r.spec ? `, and the spec page "${r.spec.title}" in Confluence.` : '. Confluence has no space yet, so the sample spec page is not there: create a space in Confluence (notice drafts go there too), and the spec page is added when you next open an RFI.'}`)}>Add sample project</Button>}
+        primaryAction={<Button appearance="primary" isDisabled={busy} onClick={() => act('addSampleRfis', (r) => r.note || `Added the sample project: ${r.created} work items. The Start here tab is a 2-minute tour${r.spec ? `, and the spec page "${r.spec.title}" in Confluence.` : '. Confluence has no space yet, so the sample spec page is not there: create a space in Confluence (notice drafts go there too), and the spec page is added when you next open an RFI.'}`)}>Add sample project</Button>}
       />
     );
   }
@@ -227,10 +272,13 @@ function Log() {
       )}
       <Tabs id="site-clock-log-tabs">
         <TabList>
+          {sample && <Tab>Start here: tour</Tab>}
           <Tab>Needs action</Tab>
           <Tab>All RFIs ({rows.length})</Tab>
           <Tab>Delays and notices ({delays.length})</Tab>
+          {!sample && <Tab>How it works</Tab>}
         </TabList>
+        {sample && <TabPanel><Box paddingBlock="space.150"><Tour rows={rows} delays={delays} projectKey={data.projectKey} /></Box></TabPanel>}
         <TabPanel>
           <Box paddingBlock="space.150"><NeedsAction rows={rows} delays={delays} rate={rate} /></Box>
         </TabPanel>
@@ -265,6 +313,7 @@ function Log() {
             )}
           </Box>
         </TabPanel>
+        {!sample && <TabPanel><Box paddingBlock="space.150"><Tour rows={rows} delays={delays} projectKey={data.projectKey} /></Box></TabPanel>}
       </Tabs>
     </Stack>
   );

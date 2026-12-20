@@ -2,6 +2,11 @@
 
 Newest first. Public: what was built, measured and decided. No secrets, costs, account details or private strategy.
 
+## 2026-12-20 (evening): Guided tour
+- **"Start here: tour"** tab on the project page (first when the sample is there; "How it works" last otherwise): the seven features in one line each, where to find them, and links to the sample work item that shows each one, plus a ready-made JQL search.
+- Tracker labels shortened ("Raised 16 Dec", "Needed 4 Jan") so they no longer wrap in the side panel.
+- Checked on the second site (dark mode). Production 3.4.0.
+
 ## 2026-12-20: Second-site install test
 - Installed from the production link on a new free site (Jira + Confluence). The first install failed and the second worked.
 - Business project "Judge test": Add sample project, the stat tiles, Needs action, the RFI and delay panels, the status labels (about 10 seconds on the first, cold load), the spec check and `siteClockState = holding` all work.

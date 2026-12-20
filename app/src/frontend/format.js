@@ -39,3 +39,10 @@ export function plain(e) {
   if (/Jira 400\b/.test(m) && /issuetype|issue type/i.test(m)) return 'This project\'s work-item types don\'t accept the fields Site Clock sets. Try a business (work management) project.';
   return m.length > 240 ? `${m.slice(0, 237)}...` : m || 'Something went wrong. Try again.';
 }
+
+/** "16 Dec": for tight spaces such as the tracker labels. */
+export function tiny(isoDate) {
+  if (!isoDate) return '';
+  const [y, m, d] = isoDate.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+}

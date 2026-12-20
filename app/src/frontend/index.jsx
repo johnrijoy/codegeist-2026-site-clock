@@ -23,7 +23,7 @@ import ForgeReconciler, {
   xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { fmt, short, plural, money, TIPS, plain } from './format';
+import { fmt, short, plural, money, TIPS, plain, tiny } from './format';
 
 const card = xcss({
   borderColor: 'color.border',
@@ -76,11 +76,11 @@ function chain(data) {
   const { clock, held, delay, today } = data;
   const needed = held.map((h) => h.neededBy).filter(Boolean).sort()[0];
   const steps = [
-    { id: 'raised', label: `Raised ${short(clock.raised)}`, date: clock.raised },
-    { id: 'reply', label: clock.answered ? 'Answered' : `Reply due ${short(clock.due)}`, date: clock.answered ? clock.raised : clock.due },
+    { id: 'raised', label: `Raised ${tiny(clock.raised)}`, date: clock.raised },
+    { id: 'reply', label: clock.answered ? 'Answered' : `Reply due ${tiny(clock.due)}`, date: clock.answered ? clock.raised : clock.due },
   ];
-  if (needed && !clock.answered) steps.push({ id: 'needed', label: `Work needs it ${short(needed)}`, date: needed });
-  if (delay && delay.state !== 'sent') steps.push({ id: 'notice', label: `Notice due ${short(delay.noticeDue)}`, date: delay.noticeDue });
+  if (needed && !clock.answered) steps.push({ id: 'needed', label: `Needed ${tiny(needed)}`, date: needed });
+  if (delay && delay.state !== 'sent') steps.push({ id: 'notice', label: `Notice due ${tiny(delay.noticeDue)}`, date: delay.noticeDue });
   if (delay && delay.state === 'sent') steps.push({ id: 'notice', label: 'Notice sent', date: delay.noticeSent });
   let current = false;
   return steps.map((s) => {
