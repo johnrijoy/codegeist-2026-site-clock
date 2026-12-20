@@ -83,7 +83,7 @@ Ranked by what a judge notices first. Re-shoot the README screenshots after it.
 - [x] (2026-12-20) Polish 4f (P2): starters and "Based on:" keys (done as D8); agent icon not allowed by CLI 14.2 lint
 - [x] (2026-12-19) Polish 4g: one sample story (Tower 3, Adelaide CBD); contract name follows the project
 - [x] (2026-12-19) Polish 4h: plain error messages (permission, not found, busy, project type); wording pass done with the new screens
-- [ ] Polish 4i: robustness (Jira-only install, no edit permission, team-managed, no Blocks link)
+- [x] (2026-12-21) Polish 4i: robustness reviewed in code: no Blocks link shows a hint, permission errors are plain English, a missing Confluence space falls back, team-managed (business) project tested on sc-test-2
 - [ ] Polish 4j: README header and grid; Devpost gallery (3:2, captions); video polish
 - [ ] Polish 4k: final QA pass on a fresh project from the production install (Mon before 16:00)
 - [ ] Optional (P3): Remove sample project button

@@ -112,3 +112,7 @@ Newest first. Public: what was built, measured and decided. No secrets, costs, a
 - Project page: two charts under the figures. "What runs out first" (horizontal bars: days left on each reply and notice clock, overdue as days late) and "What waiting costs" (line: delay damages over the next 14 days if nothing changes, one line per delay event plus a total).
 - Panels: a filling bar for the reply window (RFI) and the notice window (delay event), with "3 of 28 days used" beside it.
 - Checked on sc-test-2 in dark mode. Note: UI Kit's HorizontalBarChart takes the category as xAccessor and the value as yAccessor.
+
+## 2026-12-21 morning
+- Deadlines chart: fixed colours (late red, reply blue, notice amber) through colorPalette. Production 3.9.0, development 5.8.0.
+- Robustness (4i) reviewed in code; no changes needed.

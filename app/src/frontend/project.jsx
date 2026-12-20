@@ -105,6 +105,7 @@ function Outlook({ rows, delays, rate, today }) {
       {items.length > 0 && (
         <Box xcss={chartBox}>
           <HorizontalBarChart data={items} xAccessor="who" yAccessor="days" colorAccessor="status" height={280}
+            colorPalette={[{ key: 'Reply: days late', value: '#C9372C' }, { key: 'Reply: days left', value: '#1D7AFC' }, { key: 'Notice: days left', value: '#E2B203' }]}
             title="What runs out first" subtitle="Days left on each reply and notice clock (overdue shows days late)" />
         </Box>
       )}
