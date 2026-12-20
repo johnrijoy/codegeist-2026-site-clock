@@ -78,8 +78,8 @@ Ranked by what a judge notices first. Re-shoot the README screenshots after it.
 - [x] (2026-12-19) Polish 4b: chain tracker (ProgressTracker), headline line, fixed section order, one primary button, confirm modal, tooltips on jargon
 - [x] (2026-12-19) Polish 4c: project page stat tiles + $ chart + tabs (Needs action / All RFIs / Delays / Settings) + contract Select + first-run EmptyState
 - [x] (2026-12-19) Polish 4d: delay panel countdown, money line, draft card
-- [ ] Polish 4e (P2): Confluence notice as a letter
-- [ ] Polish 4f (P2): Rovo icon, starters, "Based on:" keys
+- [x] (2026-12-20) Polish 4e (P2): Confluence notice as a letter (done as D7)
+- [x] (2026-12-20) Polish 4f (P2): starters and "Based on:" keys (done as D8); agent icon not allowed by CLI 14.2 lint
 - [x] (2026-12-19) Polish 4g: one sample story (Tower 3, Adelaide CBD); contract name follows the project
 - [x] (2026-12-19) Polish 4h: plain error messages (permission, not found, busy, project type); wording pass done with the new screens
 - [ ] Polish 4i: robustness (Jira-only install, no edit permission, team-managed, no Blocks link)
