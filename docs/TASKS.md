@@ -60,15 +60,15 @@ The weekly limit was 81% used on Sat Dec 19 and resets Sun Dec 20 23:30 ACDT. Be
 ## Design polish pass (asked 2026-12-20; do Mon Dec 21 morning after the limit resets, before the 16:00 freeze)
 Ranked by what a judge notices first. Re-shoot the README screenshots after it.
 - [x] (2026-12-20) Guided tour tab on the project page ("Start here: tour" with the sample): every feature in one line, where to find it, links to the sample items
-- [ ] D1 Project page header: app icon + name + tagline + one line of how it works, not a bare heading
+- [x] (2026-12-20) D1 Project page header: app icon + name + tagline + one line of how it works, not a bare heading
 - [x] (2026-12-20) D2 Tracker labels short ("Raised 16 Dec", "Reply due 29 Dec") so they don't wrap; same date format everywhere
-- [ ] D3 Needs action rows: a clear next-step button or link per row (Open, Draft notice in Rovo, Chase)
-- [ ] D4 RFI panel: fixed section order and spacing; hide empty sections; references as tags; one primary button
-- [ ] D5 Settings tab: grouped (Contract, Clocks, Money, Confluence, Holidays) with helper text and a saved confirmation
-- [ ] D6 Dark mode check (tiles, danger tile, lozenges) on the dev site
-- [ ] D7 Confluence notice draft laid out as a letter (heading, reference table, body, signature placeholders) (was 4e)
-- [ ] D8 Rovo starters and "Based on:" keys in answers (was 4f)
-- [ ] D9 Gallery: 4-5 images at 3:2 with captions; README hero image
+- [x] (2026-12-20) D3 Needs action rows: a clear next-step button or link per row (Open, Draft notice in Rovo, Chase)
+- [x] (2026-12-20) D4 RFI panel (order: status, holds up, spec, asked before, answer, references): fixed section order and spacing; hide empty sections; references as tags; one primary button
+- [x] (2026-12-20) D5 Settings tab: grouped (Contract, Clocks, Money, Confluence, Holidays) with helper text and a saved confirmation
+- [x] (2026-12-20) D6 Dark mode check (project page, settings, RFI panel on sc-test-2) (tiles, danger tile, lozenges) on the dev site
+- [x] (2026-12-20) D7 Confluence notice draft laid out as a letter (heading, reference table, body, signature placeholders) (was 4e)
+- [x] (2026-12-20) D8 Rovo starters and "Based on:" keys in answers (was 4f)
+- [ ] D9 (you, Mon after freeze; shot list in research/submission-draft.md) Gallery: 4-5 images at 3:2 with captions; README hero image
 
 ## Game-changers and polish (2026-12-19; event folder research/m4-plan-2026-12-19.md). Feature freeze Mon Dec 21 16:00 ACDT
 - [x] (2026-12-19) G3 Money meter on the project page + Needs action list (ranked: notices, then held work, then overdue)

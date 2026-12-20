@@ -13,7 +13,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import ForgeReconciler, {
   Box, Button, DonutChart, DynamicTable, EmptyState, Heading, HelperMessage, Inline, Label, Link, Lozenge,
-  SectionMessage, Select, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, TextArea, Textfield, Tooltip, xcss,
+  SectionMessage, Select, Spinner, Stack, Strong, Tab, TabList, TabPanel, Tabs, Text, TextArea, Textfield, Tooltip, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { fmt, short, plural, money, TIPS, plain } from './format';
@@ -86,7 +86,7 @@ const tile = xcss({
   borderWidth: 'border.width',
   borderRadius: 'border.radius.200',
   padding: 'space.150',
-  minWidth: '160px',
+  minWidth: '130px',
 });
 const moneyTile = xcss({
   borderColor: 'color.border.danger',
@@ -94,7 +94,7 @@ const moneyTile = xcss({
   borderWidth: 'border.width.outline',
   borderRadius: 'border.radius.200',
   padding: 'space.150',
-  minWidth: '220px',
+  minWidth: '200px',
   backgroundColor: 'color.background.danger',
 });
 const Stat = ({ value, label, tip, danger }) => (
@@ -129,8 +129,13 @@ function NeedsAction({ rows, delays, rate }) {
           cells: [
             { key: 'item', content: <Stack space="space.025"><Link href={`/browse/${it.key}`}>{it.key}</Link><Text>{it.summary}</Text></Stack> },
             { key: 'state', content: <Lozenge appearance={lz.type} isBold>{lz.label}</Lozenge> },
-            { key: 'do', content: <Text>{step.text}</Text> },
-            { key: 'cost', content: <Text>{stake}</Text> },
+            { key: 'do', content: (
+              <Stack space="space.050">
+                <Text>{step.text}</Text>
+                <Link href={`/browse/${it.key}`}>{it.kind === 'delay' ? (it.state === 'sent' ? 'Open the delay event' : 'Open it and draft the notice') : 'Open the RFI'}</Link>
+              </Stack>
+            ) },
+            { key: 'cost', content: stake === '-' ? <Text color="color.text.subtlest">-</Text> : <Text><Strong>{stake}</Strong></Text> },
           ],
         };
       })}
@@ -354,62 +359,102 @@ function Settings() {
     }
   };
 
+  const Group = ({ title, text, children }) => (
+    <Box xcss={card}>
+      <Stack space="space.150">
+        <Stack space="space.025">
+          <Heading size="xsmall">{title}</Heading>
+          {text && <Text color="color.text.subtle">{text}</Text>}
+        </Stack>
+        {children}
+      </Stack>
+    </Box>
+  );
+
   return (
     <Stack space="space.200">
-      <Box>
-        <Label labelFor="contractName">Contract</Label>
-        <Textfield id="contractName" value={form.contractName} onChange={set('contractName')} />
-      </Box>
-      <Box>
-        <Label labelFor="replyDays">RFI reply window (business days)</Label>
-        <Textfield id="replyDays" type="number" value={String(form.replyDays)} onChange={set('replyDays')} />
-        <HelperMessage>How long the designer has to answer an RFI under your contract or consultant agreement.</HelperMessage>
-      </Box>
-      <Box>
-        <Label labelFor="contractForm">Contract form (sets the delay-notice period)</Label>
-        <Select id="contractForm" options={forms} value={forms.find((f) => f.value === form.contractForm)} onChange={pickForm} />
-        {formNote && <HelperMessage>{formNote}</HelperMessage>}
-      </Box>
-      <Inline space="space.200" shouldWrap>
+      <Group title="Contract" text="The contract form sets the delay-notice period and clause. Special conditions often change them: check yours.">
         <Box>
-          <Label labelFor="noticeDays">Delay notice period (calendar days)</Label>
-          <Textfield id="noticeDays" type="number" value={String(form.noticeDays)} onChange={set('noticeDays')} />
+          <Label labelFor="contractName">Contract name</Label>
+          <Textfield id="contractName" value={form.contractName} onChange={set('contractName')} />
         </Box>
         <Box>
-          <Label labelFor="noticeClause">Clause</Label>
-          <Textfield id="noticeClause" value={form.noticeClause} onChange={set('noticeClause')} />
+          <Label labelFor="contractForm">Contract form</Label>
+          <Select id="contractForm" options={forms} value={forms.find((f) => f.value === form.contractForm)} onChange={pickForm} />
+          {formNote && <HelperMessage>{formNote}</HelperMessage>}
         </Box>
-      </Inline>
-      <Inline space="space.200" shouldWrap>
+        <Inline space="space.200" shouldWrap>
+          <Box>
+            <Label labelFor="noticeDays">Delay notice period (calendar days)</Label>
+            <Textfield id="noticeDays" type="number" value={String(form.noticeDays)} onChange={set('noticeDays')} />
+          </Box>
+          <Box>
+            <Label labelFor="noticeClause">Clause</Label>
+            <Textfield id="noticeClause" value={form.noticeClause} onChange={set('noticeClause')} />
+          </Box>
+        </Inline>
+      </Group>
+      <Group title="RFI reply clock" text="Counted in business days: weekends and these public holidays are skipped.">
+        <Box>
+          <Label labelFor="replyDays">Reply window (business days)</Label>
+          <Textfield id="replyDays" type="number" value={String(form.replyDays)} onChange={set('replyDays')} />
+          <HelperMessage>How long the designer has to answer, under your contract or consultant agreement.</HelperMessage>
+        </Box>
+        <Box>
+          <Label labelFor="holidays">Public holidays (one YYYY-MM-DD per line)</Label>
+          <TextArea id="holidays" value={form.holidays} onChange={set('holidays')} />
+        </Box>
+      </Group>
+      <Group title="Money at stake">
         <Box>
           <Label labelFor="damagesPerDay">Delay damages per day ($)</Label>
           <Textfield id="damagesPerDay" type="number" value={String(form.damagesPerDay || 0)} onChange={set('damagesPerDay')} />
           <HelperMessage>Liquidated damages from the contract. Shows the money at risk on held-up work; 0 hides it.</HelperMessage>
         </Box>
+      </Group>
+      <Group title="Confluence" text="Where Rovo saves delay-notice drafts. Site Clock also reads spec pages here for the spec check.">
         <Box>
-          <Label labelFor="noticeSpaceKey">Confluence space for notice drafts</Label>
+          <Label labelFor="noticeSpaceKey">Space key</Label>
           <Textfield id="noticeSpaceKey" value={form.noticeSpaceKey || ''} onChange={set('noticeSpaceKey')} />
-          <HelperMessage>Space key, for example PROJ. Blank uses the first space you can see.</HelperMessage>
+          <HelperMessage>For example PROJ. Blank uses the first space you can see.</HelperMessage>
         </Box>
-      </Inline>
-      <SectionMessage appearance="warning">
-        <Text>Check these against your own contract: special conditions often change notice periods. Site Clock tracks dates; it doesn't give legal advice.</Text>
-      </SectionMessage>
-      <Box>
-        <Label labelFor="holidays">Public holidays skipped by the reply clock (one YYYY-MM-DD per line)</Label>
-        <TextArea id="holidays" value={form.holidays} onChange={set('holidays')} />
-      </Box>
+      </Group>
       <Inline space="space.100" alignBlock="center">
         <Button appearance="primary" onClick={save}>Save settings</Button>
-        {saved && <Text>{saved}</Text>}
       </Inline>
+      {saved && <SectionMessage appearance="success"><Text>{saved}</Text></SectionMessage>}
+      <Text color="color.text.subtlest">Site Clock tracks dates from these settings. It doesn't give legal advice.</Text>
     </Stack>
   );
 }
 
+const hero = xcss({
+  backgroundColor: 'color.background.neutral.subtle',
+  borderColor: 'color.border',
+  borderStyle: 'solid',
+  borderWidth: 'border.width',
+  borderRadius: 'border.radius.300',
+  padding: 'space.200',
+});
+const Arrow = () => <Text color="color.text.subtlest">→</Text>;
+
 const App = () => (
   <Stack space="space.200">
-    <Text>Every late answer, every notice deadline: RFIs, the work they hold up, and the contract clocks that follow.</Text>
+    <Box xcss={hero}>
+      <Stack space="space.100">
+        <Heading size="medium">No claim lost to a missed date</Heading>
+        <Text>Site Clock follows each RFI from question to answer, shows the work a late answer holds up, and counts down the contract notice deadline that follows, with the money at stake.</Text>
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Lozenge appearance="inprogress" isBold>RFI reply clock</Lozenge>
+          <Arrow />
+          <Lozenge appearance="moved" isBold>Held-up work</Lozenge>
+          <Arrow />
+          <Lozenge appearance="removed" isBold>Notice deadline</Lozenge>
+          <Arrow />
+          <Lozenge appearance="new" isBold>Rovo drafts the notice</Lozenge>
+        </Inline>
+      </Stack>
+    </Box>
     <Tabs id="site-clock-tabs">
       <TabList>
         <Tab>RFI log</Tab>

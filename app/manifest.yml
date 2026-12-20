@@ -42,9 +42,10 @@ modules:
       description: Construction RFIs, the work they hold up, and the contract delay notices that follow.
       prompt: resource:agent-prompts;agent-prompt.txt
       conversationStarters:
-        - What RFIs are holding up work in this project?
-        - Has this RFI been answered before?
+        - What needs action today, and what is the money at risk?
+        - Is this RFI already answered in the spec or an earlier RFI?
         - Draft the delay notice for this delay event
+        - Which RFIs are holding up work, and how much slack is left?
       actions:
         - find-similar-rfis
         - what-is-held-up

@@ -2,6 +2,14 @@
 
 Newest first. Public: what was built, measured and decided. No secrets, costs, account details or private strategy.
 
+## 2026-12-20 (late): Design pass
+- **Project page:** a header with the promise ("No claim lost to a missed date") and the chain (RFI reply clock → held-up work → notice deadline → Rovo drafts the notice); Needs action rows each get a link to act on; amounts at stake in bold; tiles narrower so they sit in one row.
+- **RFI panel:** reordered so the stakes come first: status and tracker, the work it holds up (with the delay event), the spec check, earlier RFIs, then the answer box. References show only when there are some.
+- **Contract settings:** grouped into Contract, RFI reply clock, Money at stake and Confluence cards, with a short explanation each and a saved confirmation.
+- **Notice drafts** in Confluence open with a "draft for review" banner and a reference table (contract, clause, delay event, RFI, held work, dates) before the letter.
+- **Rovo:** new conversation starters; answers lead with the answer and end with "Based on:" and the work item keys.
+- Checked in dark mode on the second site. Production 3.6.0.
+
 ## 2026-12-20 (evening): Guided tour
 - **"Start here: tour"** tab on the project page (first when the sample is there; "How it works" last otherwise): the seven features in one line each, where to find them, and links to the sample work item that shows each one, plus a ready-made JQL search.
 - Tracker labels shortened ("Raised 16 Dec", "Needed 4 Jan") so they no longer wrap in the side panel.

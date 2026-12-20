@@ -19,3 +19,21 @@ export function toStorage(text) {
     })
     .join('');
 }
+
+/** A notice draft laid out as a letter: a review banner, a reference table of the facts, then the notice text. */
+export function letterStorage(text, facts = {}) {
+  const rows = [
+    ['Contract', facts.contract],
+    ['Notice under', facts.clause],
+    ['Delay event', facts.delayEvent],
+    ['Caused by RFI', facts.rfi],
+    ['Work held up', facts.work],
+    ['Delay apparent from', facts.aware],
+    ['Notice due by', facts.noticeDue],
+  ].filter(([, v]) => v);
+  const banner = '<ac:structured-macro ac:name="info"><ac:rich-text-body><p><strong>Draft for review.</strong> Prepared by Site Clock from the project\'s facts. Check names, dates and the clause against the signed contract, then send it and use "Mark notice sent" on the delay event.</p></ac:rich-text-body></ac:structured-macro>';
+  const table = rows.length
+    ? `<table><tbody>${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`
+    : '';
+  return `${banner}${table}<hr/>${toStorage(text)}`;
+}

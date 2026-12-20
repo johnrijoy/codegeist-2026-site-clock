@@ -10,7 +10,7 @@ import { jira, confluence, route } from './jira';
 import { PROP, propOf, human } from './model';
 import { adf } from './demo';
 import { todayIn } from './settings';
-import { toStorage } from './storage-format.js';
+import { letterStorage } from './storage-format.js';
 
 export async function findSpace(spaceKey) {
   // route`` escapes each value, so the query string is written out rather than passed in as one value.
@@ -34,7 +34,12 @@ export async function saveNoticeDraft({ key, title, text, settings }) {
     if (!space) throw new Error('No Confluence space found.');
     const page = await confluence(route`/wiki/api/v2/pages`, {
       method: 'POST',
-      body: JSON.stringify({ spaceId: space.id, status: 'draft', title: pageTitle, body: { representation: 'storage', value: toStorage(text) } }),
+      body: JSON.stringify({ spaceId: space.id, status: 'draft', title: pageTitle, body: { representation: 'storage', value: letterStorage(text, {
+        contract: [settings.contractName, prop.contractForm].filter(Boolean).join(', '),
+        clause: prop.clause ? `${prop.clause} (${prop.noticeDays} days)` : '',
+        delayEvent: `${key}: ${ev.fields.summary}`,
+        rfi: prop.rfi, work: prop.activity, aware: human(prop.aware), noticeDue: human(prop.noticeDue),
+      }) } }),
     });
     const base = page?._links?.base || '';
     const url = `${base}${page?._links?.editui || page?._links?.webui || ''}`;

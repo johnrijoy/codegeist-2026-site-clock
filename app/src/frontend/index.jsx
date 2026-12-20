@@ -214,21 +214,34 @@ function RfiView({ data, act, busy, note, load }) {
         <ProgressTracker label="RFI timeline" items={chain(data)} spacing="compact" />
       </Stack>
 
-      <Section title="Answer">
-        {data.answer ? (
-          <Box xcss={card}><Text>{data.answer}</Text></Box>
-        ) : clock.answered ? (
-          <Text>Marked answered (no answer text recorded).</Text>
+      <Section title="Holds up" tip={TIPS.held}>
+        {held.length ? (
+          held.map((h) => {
+            const l = heldLine(h);
+            return (
+              <Stack key={h.key} space="space.025">
+                <Inline space="space.100" alignBlock="center" shouldWrap>
+                  <Lozenge appearance={l.appearance} isBold={h.state !== 'ok'}>{l.tag}</Lozenge>
+                  <Link href={`/browse/${h.key}`}>{h.key}</Link>
+                  <Text>{h.summary}</Text>
+                </Inline>
+                <Text>{l.text}</Text>
+                {data.damagesPerDay > 0 && ['held', 'late'].includes(h.state) && (
+                  <Text><Strong>{money(data.damagesPerDay)} a day</Strong> in delay damages if this pushes out completion.</Text>
+                )}
+              </Stack>
+            );
+          })
         ) : (
-          <Stack space="space.100">
-            <TextArea id="answer" placeholder="Paste the designer's answer here when it arrives" value={answer} onChange={(e) => setAnswer(e.target.value)} />
-            <Inline space="space.100" alignBlock="center">
-              <Button appearance="primary" isDisabled={busy || !answer.trim()} onClick={() => act('recordAnswer', () => { setAnswer(''); return 'Answer recorded: the reply clock has stopped and any held-up work is clear.'; }, { answer })}>Record answer</Button>
-              {busy && <Spinner size="small" label="Saving" />}
-            </Inline>
-          </Stack>
+          <Text>No work linked. Link the work this RFI holds up with "blocks" to see its slack.</Text>
         )}
-        {note && <SectionMessage appearance="success"><Text>{note}</Text></SectionMessage>}
+        {data.delay && (
+          <Inline space="space.100" alignBlock="center" shouldWrap>
+            <Lozenge appearance={data.delay.state === 'sent' ? 'success' : 'removed'} isBold>{data.delay.state === 'sent' ? 'notice sent' : 'delay event'}</Lozenge>
+            <Link href={`/browse/${data.delay.key}`}>{data.delay.key}</Link>
+            <Text>{data.delay.state === 'sent' ? 'Notice given.' : `Notice due ${fmt(data.delay.noticeDue)}.`}</Text>
+          </Inline>
+        )}
       </Section>
 
       <Section title="Answered before?" tip={TIPS.before}>
@@ -274,46 +287,33 @@ function RfiView({ data, act, busy, note, load }) {
         </Section>
       )}
 
-      <Section title="Holds up" tip={TIPS.held}>
-        {held.length ? (
-          held.map((h) => {
-            const l = heldLine(h);
-            return (
-              <Stack key={h.key} space="space.025">
-                <Inline space="space.100" alignBlock="center" shouldWrap>
-                  <Lozenge appearance={l.appearance} isBold={h.state !== 'ok'}>{l.tag}</Lozenge>
-                  <Link href={`/browse/${h.key}`}>{h.key}</Link>
-                  <Text>{h.summary}</Text>
-                </Inline>
-                <Text>{l.text}</Text>
-                {data.damagesPerDay > 0 && ['held', 'late'].includes(h.state) && (
-                  <Text><Strong>{money(data.damagesPerDay)} a day</Strong> in delay damages if this pushes out completion.</Text>
-                )}
-              </Stack>
-            );
-          })
+      <Section title="Answer">
+        {data.answer ? (
+          <Box xcss={card}><Text>{data.answer}</Text></Box>
+        ) : clock.answered ? (
+          <Text>Marked answered (no answer text recorded).</Text>
         ) : (
-          <Text>No work linked. Link the work this RFI holds up with "blocks" to see its slack.</Text>
+          <Stack space="space.100">
+            <TextArea id="answer" placeholder="Paste the designer's answer here when it arrives" value={answer} onChange={(e) => setAnswer(e.target.value)} />
+            <Inline space="space.100" alignBlock="center">
+              <Button appearance="primary" isDisabled={busy || !answer.trim()} onClick={() => act('recordAnswer', () => { setAnswer(''); return 'Answer recorded: the reply clock has stopped and any held-up work is clear.'; }, { answer })}>Record answer</Button>
+              {busy && <Spinner size="small" label="Saving" />}
+            </Inline>
+          </Stack>
         )}
-        {data.delay && (
-          <Inline space="space.100" alignBlock="center" shouldWrap>
-            <Text>Delay event</Text>
-            <Link href={`/browse/${data.delay.key}`}>{data.delay.key}</Link>
-            <Text>{data.delay.state === 'sent' ? 'notice sent' : `notice due ${fmt(data.delay.noticeDue)}`}</Text>
-          </Inline>
-        )}
+        {note && <SectionMessage appearance="success"><Text>{note}</Text></SectionMessage>}
       </Section>
 
-      <Section title="References">
+      {refCount > 0 && (
+        <Section title="References">
         {refCount ? (
           <TagGroup>
             {data.refs.spec.map((s) => <Tag key={s} text={`Spec ${s}`} color="blueLight" />)}
             {data.refs.dwg.map((d) => <Tag key={d} text={`Dwg ${d}`} color="purpleLight" />)}
           </TagGroup>
-        ) : (
-          <Text>No spec sections or drawing numbers found in this RFI.</Text>
-        )}
+        ) : null}
       </Section>
+      )}
 
       <Box>
         <Button appearance="subtle" iconBefore="refresh" onClick={load}>Refresh</Button>
