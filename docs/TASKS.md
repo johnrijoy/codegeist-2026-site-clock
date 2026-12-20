@@ -50,7 +50,8 @@ The weekly limit was 81% used on Sat Dec 19 and resets Sun Dec 20 23:30 ACDT. Be
 - [x] Sat: G1 spec check built and deployed (fitted in the Saturday budget)
 - [x] Sat: plain error messages; video slides (event folder research/video-slides.html)
 - [x] Sat: README for judges, MCP guide, video script and submission draft updated for the new screens
-- [ ] Sun (you): create a second Atlassian site, open the install link, install in Jira (+ Confluence). Check: Site Clock page, Add sample project, panels, Rovo agent (listed once or twice?)
+- [x] (2026-12-20) Second-site test on sc-test-2 (production 3.2.0, free Jira + Confluence): install worked on the 2nd try; sample, panels, labels (about 10 s on first load), spec check, JQL all work. Found: new Confluence has no space, so the spec page wasn't saved (fixed: retried when an RFI is opened; message tells the judge to create a space); Site Clock tab sits under More; no Rovo on a free site. README and Devpost Try-it updated.
+- [x] ~~Sun (you): create a second Atlassian site, open the install link, install in Jira (+ Confluence). Check: Site Clock page, Add sample project, panels, Rovo agent (listed once or twice?)
 - [ ] Mon morning (after the reset): switch the dev site to the production install (uninstall development, install production) so the video has no DEV badges; final QA on a fresh project (4k); fix only what breaks
 - [ ] Mon by 16:00: freeze. Then you record the video on a fresh project (script: event folder research/video-script.md), upload to YouTube (Public or Unlisted)
 - [ ] Tue: gallery images (the 3 README screenshots), paste the submission (research/submission-draft.md), you submit by 20:00 ACDT
@@ -79,7 +80,7 @@ The weekly limit was 81% used on Sat Dec 19 and resets Sun Dec 20 23:30 ACDT. Be
 - [x] Match strength shown as High / Medium.
 - [x] Node 24 runtime (the template's nodejs26.x is rejected by CLI 14.2).
 - [x] "Check now" acts as the clicking user; the daily trigger acts as the app (README says so).
-- [ ] Rovo lists the Site Clock agent twice when installed in Jira and Confluence (one per installation). Check whether the production install link behaves the same; mention in the README or the video.
+- [ ] Rovo lists the Site Clock agent twice (not checkable on sc-test-2: no Rovo there) when installed in Jira and Confluence (one per installation). Check whether the production install link behaves the same; mention in the README or the video.
 - [x] (2026-12-19) Sample contract name: "Tower 3 main works, Adelaide CBD" for the sample; real projects default to "Main contract".
 - [ ] Optional: CSV import of a Procore/Aconex RFI log ("works alongside") if M4 has time.
 

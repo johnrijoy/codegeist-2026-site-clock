@@ -2,6 +2,12 @@
 
 Newest first. Public: what was built, measured and decided. No secrets, costs, account details or private strategy.
 
+## 2026-12-20: Second-site install test
+- Installed from the production link on a new free site (Jira + Confluence). The first install failed and the second worked.
+- Business project "Judge test": Add sample project, the stat tiles, Needs action, the RFI and delay panels, the status labels (about 10 seconds on the first, cold load), the spec check and `siteClockState = holding` all work.
+- **Fixed:** a new Confluence site has no space, so the sample's spec page couldn't be saved. The app now saves it the next time a sample RFI is opened, and the sample message says to create a Confluence space. Production 3.2.0.
+- The new site has no Rovo, so the agent was tested on the developer site only. The README says Rovo needs a site that has it.
+
 ## 2026-12-19 (afternoon): Spec check
 - **"In the spec already?"** (`src/lib/spec-core.js`, `src/lib/spec.js`): an open RFI is checked against the project's specification pages in Confluence: the sample's spec page, plus pages that mention the RFI's spec sections (Confluence search). Each page is split into clauses under their section headings and scored with the same wording-plus-references match used for earlier RFIs. The RFI panel quotes the best clause ("05 52 00 cl. 2.3") with a link to the page; the Rovo action find-similar-rfis returns it as `specClauses`.
 - **Sample:** "Add sample project" also saves a short spec extract to Confluence. RFI-021 (terrace balustrade above planters) is answered by clause 05 52 00 cl. 2.3; RFI-019 (riser sleeves) matches nothing, as it should.

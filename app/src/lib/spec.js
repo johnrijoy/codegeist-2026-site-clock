@@ -17,10 +17,15 @@ async function page(id, as) {
   return { id: p.id, title: p.title, storage: p?.body?.storage?.value || '', url: `${p?._links?.base || ''}${p?._links?.webui || ''}` };
 }
 
-export async function specFor(projectKey, question, as = 'user') {
+export async function specFor(projectKey, question, as = 'user', sampleSettings = null) {
   try {
     const ids = new Set();
-    const saved = await kvs.get(specKey(projectKey));
+    let saved = await kvs.get(specKey(projectKey));
+    // A sample RFI whose spec page couldn't be saved yet (a new Confluence site has no space): try again now.
+    if (!saved?.pageId && sampleSettings) {
+      const p = await addSampleSpec(projectKey, sampleSettings);
+      if (p) saved = { pageId: p.id };
+    }
     if (saved?.pageId) ids.add(String(saved.pageId));
     for (const section of refs(question).spec.slice(0, 2)) {
       const cql = `type = page AND text ~ "${section}"`;

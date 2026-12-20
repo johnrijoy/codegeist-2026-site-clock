@@ -57,7 +57,7 @@ resolver.define('getPanel', async ({ context }) => {
   const clock = clockFor(issue, settings, today);
   const held = await heldFor(issue, clock, settings, today);
   const delay = clock.answered ? null : await delayForRfi(projectKey, key, settings);
-  const spec = clock.answered ? [] : await specFor(projectKey, question);
+  const spec = clock.answered ? [] : await specFor(projectKey, question, 'user', labels.includes(SAMPLE_LABEL) ? settings : null);
   return {
     key, kind: 'rfi', isRfi, projectKey, today, refs: refs(question), matches, spec, clock, held, answer, delay,
     lozenge: rfiLozenge(clock, held), replyDays: settings.replyDays, damagesPerDay: settings.damagesPerDay,
