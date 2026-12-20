@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <title>Site Clock</title>
   <rect width="64" height="64" rx="14" fill="#0C66E4"/>
-  <!-- a drawing sheet with a folded corner -->
-  <path d="M15 12h26l9 9v31a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="#FFFFFF"/>
-  <path d="M41 12v7a2 2 0 0 0 2 2h7z" fill="#CCE0FF"/>
-  <!-- grid lines on the sheet -->
-  <path d="M18 20h14M18 25h10" stroke="#CCE0FF" stroke-width="2" stroke-linecap="round"/>
-  <!-- the clock -->
-  <circle cx="34" cy="40" r="12" fill="#FFFFFF" stroke="#0C66E4" stroke-width="3"/>
-  <path d="M34 33v7l5 3" fill="none" stroke="#C9372C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- stopwatch face: amber wedge = reply time used, red hand = the deadline -->
+  <circle cx="32" cy="40" r="18" fill="#FFFFFF"/>
+  <path d="M32 40 L32 26 A14 14 0 0 1 44.12 47 Z" fill="#F5CD47"/>
+  <path d="M32 40 L44.12 47" stroke="#C9372C" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="32" cy="40" r="2.8" fill="#172B4D"/>
+  <!-- hard hat as the stopwatch crown -->
+  <path d="M18 23 A14 14 0 0 1 46 23 Z" fill="#F5CD47" stroke="#0C66E4" stroke-width="1.5"/>
+  <rect x="12" y="20" width="40" height="6" rx="3" fill="#F5CD47" stroke="#0C66E4" stroke-width="1.5"/>
+  <rect x="30" y="9" width="4" height="11" rx="2" fill="#E2B203"/>
 </svg>

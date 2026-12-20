@@ -68,6 +68,7 @@ Ranked by what a judge notices first. Re-shoot the README screenshots after it.
 - [x] (2026-12-20) D6 Dark mode check (project page, settings, RFI panel on sc-test-2) (tiles, danger tile, lozenges) on the dev site
 - [x] (2026-12-20) D7 Confluence notice draft laid out as a letter (heading, reference table, body, signature placeholders) (was 4e)
 - [x] (2026-12-20) D8 Rovo starters and "Based on:" keys in answers (was 4f)
+- [x] (2026-12-20) D10 New logo (stopwatch + hard hat), project page charts (what runs out first, what waiting costs), reply and notice window bars in the panels (production 3.7.0)
 - [ ] D9 (you, Mon after freeze; shot list in research/submission-draft.md) Gallery: 4-5 images at 3:2 with captions; README hero image
 
 ## Game-changers and polish (2026-12-19; event folder research/m4-plan-2026-12-19.md). Feature freeze Mon Dec 21 16:00 ACDT

@@ -106,3 +106,9 @@ Newest first. Public: what was built, measured and decided. No secrets, costs, a
 - Public repo created at the user's request: https://github.com/johnrijoy/codegeist-2026-site-clock (pushed main).
 - Repo renamed to codegeist-2026-site-clock at the user's request.
 - Distribution turned on at the user's request: sharing with anyone, Jira and Confluence; support contact = repo Issues page; personal data: No. Install link generated.
+
+## 2026-12-20 night: new logo and charts (production 3.7.0)
+- New logo: a stopwatch wearing a hard hat (amber wedge = reply time used, red hand = deadline). Chosen from 6 options drawn at 16-96 px (event folder research/logo-and-design.html); the old drawing-sheet icon blurred at 16 px.
+- Project page: two charts under the figures. "What runs out first" (horizontal bars: days left on each reply and notice clock, overdue as days late) and "What waiting costs" (line: delay damages over the next 14 days if nothing changes, one line per delay event plus a total).
+- Panels: a filling bar for the reply window (RFI) and the notice window (delay event), with "3 of 28 days used" beside it.
+- Checked on sc-test-2 in dark mode. Note: UI Kit's HorizontalBarChart takes the category as xAccessor and the value as yAccessor.

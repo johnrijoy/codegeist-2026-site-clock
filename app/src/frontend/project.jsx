@@ -12,11 +12,11 @@
  */
 import React, { useEffect, useState, useCallback } from 'react';
 import ForgeReconciler, {
-  Box, Button, DonutChart, DynamicTable, EmptyState, Heading, HelperMessage, Inline, Label, Link, Lozenge,
+  Box, Button, DonutChart, DynamicTable, HorizontalBarChart, LineChart, EmptyState, Heading, HelperMessage, Inline, Label, Link, Lozenge,
   SectionMessage, Select, Spinner, Stack, Strong, Tab, TabList, TabPanel, Tabs, Text, TextArea, Textfield, Tooltip, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { fmt, short, plural, money, TIPS, plain } from './format';
+import { fmt, short, plural, money, TIPS, plain, tiny } from './format';
 import { rfiState, rfiLozenge, delayLozenge, nextStep } from '../lib/status';
 
 /** Sort order: held or late work first, then overdue, then by days left. */
@@ -76,6 +76,45 @@ function Delays({ delays }) {
         }))}
       />
     </Stack>
+  );
+}
+
+const chartBox = xcss({ flexGrow: 1, flexBasis: '360px', minWidth: '300px' });
+
+/** Two charts that answer "what is due first?" and "what does waiting cost?". */
+function Outlook({ rows, delays, rate, today }) {
+  const pending = delays.filter((d) => d.state !== 'sent' && d.state !== 'passed');
+  const items = [
+    ...pending.map((d) => ({ who: `${d.key} notice`, days: Math.max(d.left, 0), status: 'Notice: days left', sort: d.left - 0.5 })),
+    ...rows.filter((r) => !r.answered).map((r) => ({
+      who: `${r.key} reply`,
+      days: Math.abs(r.left),
+      status: r.left < 0 ? 'Reply: days late' : 'Reply: days left',
+      sort: r.left,
+    })),
+  ].sort((a, b) => a.sort - b.sort).slice(0, 8);
+  const start = new Date(`${today}T00:00:00Z`);
+  const money14 = rate && pending.length ? Array.from({ length: 15 }, (_, i) => {
+    const day = new Date(start.getTime() + i * 86400000).toISOString().slice(0, 10);
+    return pending.map((d) => ({ day: tiny(day), cost: rate * ((d.exposure.days || 0) + i), series: d.key }))
+      .concat(pending.length > 1 ? [{ day: tiny(day), cost: pending.reduce((s, d) => s + rate * ((d.exposure.days || 0) + i), 0), series: 'Total' }] : []);
+  }).flat() : [];
+  if (!items.length && !money14.length) return null;
+  return (
+    <Inline space="space.200" shouldWrap alignBlock="stretch">
+      {items.length > 0 && (
+        <Box xcss={chartBox}>
+          <HorizontalBarChart data={items} xAccessor="who" yAccessor="days" colorAccessor="status" height={280}
+            title="What runs out first" subtitle="Days left on each reply and notice clock (overdue shows days late)" />
+        </Box>
+      )}
+      {money14.length > 0 && (
+        <Box xcss={chartBox}>
+          <LineChart data={money14} xAccessor="day" yAccessor="cost" colorAccessor="series" height={280}
+            title="What waiting costs" subtitle={`Delay damages if nothing changes for 14 days, at ${money(rate)} a day`} />
+        </Box>
+      )}
+    </Inline>
   );
 }
 
@@ -272,6 +311,7 @@ function Log() {
         <Text color="color.text.subtle">Today {fmt(data.today)} · {data.settings.contractName} · {data.settings.replyDays}-business-day reply window · checked daily</Text>
       </Inline>
       {note && <SectionMessage appearance="success"><Text>{note}</Text></SectionMessage>}
+      <Outlook rows={rows} delays={delays} rate={rate} today={data.today} />
       {data.capped && (
         <SectionMessage appearance="warning"><Text>Showing the newest {data.limit} RFIs. Older ones aren't in this log.</Text></SectionMessage>
       )}

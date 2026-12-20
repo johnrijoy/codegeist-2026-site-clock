@@ -19,7 +19,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import ForgeReconciler, {
   Box, Button, Heading, Icon, Inline, Link, Lozenge, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle,
-  ModalTransition, ProgressTracker, SectionMessage, Spinner, Stack, Strong, Tag, TagGroup, Text, TextArea, Tooltip,
+  ModalTransition, ProgressBar, ProgressTracker, SectionMessage, Spinner, Stack, Strong, Tag, TagGroup, Text, TextArea, Tooltip,
   xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
@@ -109,6 +109,21 @@ function Confirm({ open, title, body, yes, onYes, onClose }) {
   );
 }
 
+/** A clock drawn as a filling bar: how much of a window is used, in words beside it. */
+function ClockBar({ used, total, unit, label, done }) {
+  if (!total) return null;
+  const v = Math.max(0, Math.min(1, used / total));
+  const over = used > total;
+  return (
+    <Stack space="space.050">
+      <ProgressBar value={done ? 1 : v} appearance={done ? 'success' : 'default'} ariaLabel={label} />
+      <Text size="small" color={over ? 'color.text.danger' : 'color.text.subtle'}>
+        {done ? `${label}: done` : over ? `${label}: all ${plural(total, unit)} used, ${plural(used - total, unit)} over` : `${label}: ${used} of ${plural(total, unit)} used`}
+      </Text>
+    </Stack>
+  );
+}
+
 /** The delay-event view: notice countdown, money at risk, what happened, and the next step. */
 function DelayView({ data, act, busy, note }) {
   const [confirm, setConfirm] = useState(false);
@@ -132,6 +147,7 @@ function DelayView({ data, act, busy, note }) {
               {urgent && <Lozenge appearance="removed" isBold>urgent</Lozenge>}
             </Inline>
           )}
+          {!passed && <ClockBar used={facts.contract.noticeDays - (d.daysLeftToGiveNotice ?? 0)} total={facts.contract.noticeDays} unit="day" label="Notice window" done={sent} />}
           <Text>
             Due <Strong>{fmt(d.noticeDue)}</Strong> · {facts.contract.form}{facts.contract.clause ? ` ${facts.contract.clause}` : ''} · {facts.contract.noticeDays} calendar days from {fmt(d.becameApparent)}
           </Text>
@@ -212,6 +228,7 @@ function RfiView({ data, act, busy, note, load }) {
           <Text><Strong>{headline(data)}</Strong></Text>
         </Inline>
         <ProgressTracker label="RFI timeline" items={chain(data)} spacing="compact" />
+        {data.isRfi !== false && <ClockBar used={data.replyDays - clock.left} total={data.replyDays} unit="business day" label="Reply window" done={clock.answered} />}
       </Stack>
 
       <Section title="Holds up" tip={TIPS.held}>
