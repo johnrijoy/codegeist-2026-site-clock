@@ -94,7 +94,7 @@ Ranked by what a judge notices first. Re-shoot the README screenshots after it.
 - [x] Match strength shown as High / Medium.
 - [x] Node 24 runtime (the template's nodejs26.x is rejected by CLI 14.2).
 - [x] "Check now" acts as the clicking user; the daily trigger acts as the app (README says so).
-- [ ] Rovo lists the Site Clock agent twice (not checkable on sc-test-2: no Rovo there) when installed in Jira and Confluence (one per installation). Check whether the production install link behaves the same; mention in the README or the video.
+- [x] (2026-12-21) Confirmed on the dev site and noted in the README Try-it steps: Rovo lists the Site Clock agent twice (not checkable on sc-test-2: no Rovo there) when installed in Jira and Confluence (one per installation). Check whether the production install link behaves the same; mention in the README or the video.
 - [x] (2026-12-19) Sample contract name: "Tower 3 main works, Adelaide CBD" for the sample; real projects default to "Main contract".
 - [ ] Optional: CSV import of a Procore/Aconex RFI log ("works alongside") if M4 has time.
 

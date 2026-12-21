@@ -116,3 +116,5 @@ Newest first. Public: what was built, measured and decided. No secrets, costs, a
 ## 2026-12-21 morning
 - Deadlines chart: fixed colours (late red, reply blue, notice amber) through colorPalette. Production 3.9.0, development 5.8.0.
 - Robustness (4i) reviewed in code; no changes needed.
+- Rovo end to end on one-atlas-gexr (development 5.8.0, same code as production): new starters show; "Draft the delay notice for TW4-12" gave a full notice ending "Based on: TW4-12, TW4-9, TW4-1"; confirm-to-save created the Confluence draft with the letter layout (banner, facts table, letter). The agent is listed twice (Jira and Confluence installs); README now says so.
+- README screenshots re-shot on sc-test-2 (production, dark mode, 1280x800): project page with charts, RFI panel with the reply window bar, delay panel with the notice window bar, spec check.

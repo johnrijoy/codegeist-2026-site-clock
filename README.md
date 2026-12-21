@@ -38,6 +38,7 @@ Most teams track that chain (late answer → stopped work → notice deadline) i
 
 1. Install Site Clock from the installation link in **Jira and Confluence** on your site. If the install fails, open the link again: a second try usually works. Confluence is used for the spec check and notice drafts; on a new Confluence site, **create a space first** (Confluence → Create → Space). Without Confluence, drafts are saved as a comment on the delay event.
    - The Rovo agent needs a site with Rovo (Codegeist developer sites have it; a new free site may not).
+   - Rovo may list **Site Clock twice**: one agent comes with the Jira install and one with the Confluence install. They are the same agent; either works.
 2. Create (or open) any Jira project, such as a business project (Task tracking).
 3. In the project's tabs, open **Site Clock** (it may be under **More**) and click **Add sample project**. It creates Tower 3, a fictional build in Adelaide, dated relative to today:
    - 3 scheduled activities and 8 RFIs, 5 of them answered;
