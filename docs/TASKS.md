@@ -30,9 +30,9 @@ Never cut: the "answered before" panel, the reply clock, the Delay Event notice 
 - [ ] Pitch: name the audience (consultants, owner's PMs, fit-out contractors on Jira); "works alongside Procore/Aconex" (in the submission draft; check in the video)
 
 ## Next cycle (from the judge review, 2026-12-18)
-- [ ] Clean install from the link on a second site (Jira-only and Jira+Confluence; fallback; duplicate agent)
-- [ ] Chain strip at the top of the RFI and delay-event panels
-- [ ] README screenshots (4) + "installs from the link" line
+- [x] (2026-12-20) Clean install from the link on a second site (Jira-only and Jira+Confluence; fallback; duplicate agent)
+- [x] (2026-12-19) Chain strip at the top of the RFI and delay-event panels
+- [x] (2026-12-21) README screenshots (4) + "installs from the link" line
 - [ ] Record the video (cold open with money; audience line; "during construction, before handover")
 - [ ] Optional: about 15 more engine tests + 1,000-RFI timing line in the README
 
@@ -85,7 +85,7 @@ Ranked by what a judge notices first. Re-shoot the README screenshots after it.
 - [x] (2026-12-19) Polish 4h: plain error messages (permission, not found, busy, project type); wording pass done with the new screens
 - [x] (2026-12-21) Polish 4i: robustness reviewed in code: no Blocks link shows a hint, permission errors are plain English, a missing Confluence space falls back, team-managed (business) project tested on sc-test-2
 - [ ] Polish 4j: README header and grid; Devpost gallery (3:2, captions); video polish
-- [ ] Polish 4k: final QA pass on a fresh project from the production install (Mon before 16:00)
+- [x] (2026-12-21) Polish 4k: final QA pass (sc-test-2 JT project, production; Rovo on the dev site) on a fresh project from the production install (Mon before 16:00)
 - [ ] Optional (P3): Remove sample project button
 
 ## Found while building
@@ -105,7 +105,7 @@ Ranked by what a judge notices first. Re-shoot the README screenshots after it.
 - [x] (2026-12-17) Public GitHub repo: https://github.com/johnrijoy/codegeist-2026-site-clock
 - [x] (2026-12-17) Distribution on (sharing with anyone; Jira + Confluence); link in the event folder research/install-link.txt and the submission draft
 - [ ] Forge deploys fail at random ("Agent not allowed", "errors in the app code") with an unchanged manifest: retry, up to 3-4 times, a minute apart
-- [ ] Second-site install test from the link (both apps; check the duplicate agent)
+- [x] (2026-12-20) Second-site install test from the link (both apps; check the duplicate agent)
 - [ ] Record the video; README screenshots
 
 ## Submission checklist (HACKATHON_BRIEF.md)
