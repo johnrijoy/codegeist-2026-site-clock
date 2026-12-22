@@ -2,6 +2,10 @@
 
 Newest first. Public: what was built, measured and decided. No secrets, costs, account details or private strategy.
 
+## 2026-12-23 (just after midnight): Demo video and Devpost draft
+- Devpost draft project saved (not submitted): plainer story, thumbnail from the logo, 4 captioned screenshots, additional info. Devpost caps "Try it out" links at 255 characters, so the install link is in the story and the judges' install field. Only one bonus prize can be chosen: Best Agents.
+- Demo video (4:35): a problem section (RFIs, Navigant 2013 figures, the notice time bar, the gap), then live screens with highlights, then the Forge build. Offline Kokoro narration; rendered in the browser and converted to MP4 with ffmpeg. Public on YouTube: https://youtu.be/b23X4pXIK9A, and added to the Devpost draft.
+
 ## 2026-12-20 (late): Design pass
 - **Project page:** a header with the promise ("No claim lost to a missed date") and the chain (RFI reply clock → held-up work → notice deadline → Rovo drafts the notice); Needs action rows each get a link to act on; amounts at stake in bold; tiles narrower so they sit in one row.
 - **RFI panel:** reordered so the stakes come first: status and tracker, the work it holds up (with the delay event), the spec check, earlier RFIs, then the answer box. References show only when there are some.

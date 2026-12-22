@@ -58,8 +58,8 @@ The weekly limit was 81% used on Sat Dec 19 and resets Sun Dec 20 23:30 ACDT. Be
 - Cut unless time is left after Mon QA: G2, 4e, 4f, 4h/4i beyond fixes, golden tests, validator, remove-sample button
 
 ## Judge review 2026-12-22: next cycle (34/50 now, 37 with the video)
-- [ ] Record and upload the video (you; cold open on "What waiting costs"; one-click sample on T3D; Rovo letter to Confluence; say Agents + MCP)
-- [ ] Add the video link to README and the submission draft (me)
+- [x] (2026-12-23) Video made from live screenshots with a narrated problem section (Kokoro voice), public at https://youtu.be/b23X4pXIK9A. Was: record and upload the video (you; cold open on "What waiting costs"; one-click sample on T3D; Rovo letter to Confluence; say Agents + MCP)
+- [x] (2026-12-23) Add the video link to README and the submission draft (me)
 - [ ] Gallery: 4 README screenshots (+ Rovo/Confluence shot) with captions from the draft (you)
 - [ ] Paste submission draft v3, category Specialized Industries, bonuses Agents + MCP, submit by 20:00 ACDT, latest safe 18:30 (you)
 - [ ] After submitting: keep both production installs and the link live to Feb 4; no deploys after Jan 5 without the app.rovo fix
@@ -118,7 +118,7 @@ Ranked by what a judge notices first. Re-shoot the README screenshots after it.
 ## Submission checklist (HACKATHON_BRIEF.md)
 - [ ] Installation link: production deploy plus distribution on; installs and works on a judge's site; stays live to Feb 4, 2027 ACDT
 - [ ] Detailed setup steps (seed-demo button) in the description
-- [ ] Video under 5 min, public on YouTube, shows it working in Jira and Confluence, no copyrighted music
+- [x] (2026-12-23) Video under 5 min (4:35), public on YouTube, shows it working in Jira and Confluence, no copyrighted music
 - [ ] Text: features, plus how it meets the tech requirement (Forge plus Jira, Confluence, Rovo)
 - [ ] Category: Specialized Industries; bonus: Rovo agents (and MCP if built)
 - [x] (2026-12-17) Public repo with LICENSE: github.com/johnrijoy/codegeist-2026-site-clock
