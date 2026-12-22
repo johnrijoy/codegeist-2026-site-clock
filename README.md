@@ -1,6 +1,6 @@
 # Site Clock
 
-**RFIs, the work they hold up, and the contract notice clock that follows**: a Forge app for construction teams who run their projects in Jira and Confluence.
+Site Clock follows a construction RFI from the question, to the work a late answer holds up, to the contract notice deadline that follows. It's a Forge app for construction teams who plan their work in Jira and Confluence.
 
 Built for Codegeist 2026 (Apps for Specialized Industries). Progress: [`docs/DEVLOG.md`](docs/DEVLOG.md).
 
@@ -12,7 +12,7 @@ Built for Codegeist 2026 (Apps for Specialized Industries). Progress: [`docs/DEV
 |---|---|---|
 | ![Project page: money at risk, Needs action](docs/screenshots/project-page.jpg) | ![RFI panel: status, tracker, held work](docs/screenshots/rfi-panel.jpg) | ![Delay panel: 26 days to give notice](docs/screenshots/delay-panel.jpg) |
 
-**Why not the RFI tool we already use?** RFI tools (Procore, Aconex, Autodesk Build and their AI assistants) track the RFI until it's answered. None of them follow a late answer into the contract: the work it stopped, the notice deadline that starts, and the money at stake each day. Site Clock does that, in Jira, next to the schedule: for the delivery phase, during construction and before handover, alongside the RFI tool you already use.
+**Why not the RFI tool you already use?** Procore, Aconex and Autodesk Build track an RFI until it's answered. They don't follow a late answer into the contract: the work it stopped, the notice deadline that starts, and what each day costs. Site Clock does that part, in Jira, next to the schedule. It's meant for the construction phase, up to handover, and it sits beside your RFI tool rather than replacing it.
 
 ## The problem in one minute
 
@@ -20,7 +20,7 @@ On a building site, the builder often can't go on until the designer answers a q
 
 When an answer comes late, the work stops. The contract then gives the builder a short window to **give notice of the delay**, often 28 days. Miss that window and the claim for extra time can be lost, and the builder pays **delay damages** for every day the job finishes late. That's often thousands of dollars a day.
 
-Most teams track that chain (late answer → stopped work → notice deadline) in spreadsheets and email. Site Clock tracks it in Jira, where the work already lives.
+This happens a lot. A 2013 Navigant Construction Forum study of 1,362 projects found close to 800 RFIs on a typical project, a median of 9.7 days to answer one, and about one in five never answered. Most teams track the chain from late answer to stopped work to notice deadline in spreadsheets and email. Site Clock tracks it in Jira, where the work already is.
 
 ## What it does
 
@@ -84,6 +84,13 @@ Nothing to configure. The sample sets the contract to AS 4000 (28 days, cl. 34.3
 | `rovo:agent`, `action` (×4) | Site Clock agent |
 | `rovo:mcp` | The same four actions as MCP tools |
 | Forge storage (`@forge/kvs`) | Contract settings per project |
+
+## Limits
+
+- It doesn't give legal advice. Amendments to the standard forms often change notice periods, so check them against the signed contract.
+- RFIs have to be Jira work items. There's no import from Procore or Aconex yet (it's the next thing on the list).
+- The delay is treated as apparent from the held work's needed-by date. Real disputes often argue about that date, so treat the deadline as a starting point to check.
+- The Rovo agent needs a site with Rovo. Everything else works without it.
 
 ## Glossary
 
