@@ -42,7 +42,7 @@ This happens a lot. A 2013 Navigant Construction Forum study of 1,362 projects f
    - The Rovo agent needs a site with Rovo (Codegeist developer sites have it; a new free site may not).
    - Rovo may list **Site Clock twice**: one agent comes with the Jira install and one with the Confluence install. They are the same agent; either works.
 2. Create (or open) any Jira project, such as a business project (Task tracking).
-3. In the project's tabs, open **Site Clock** (it may be under **More**) and click **Add sample project**. It creates Tower 3, a fictional build in Adelaide, dated relative to today:
+3. In the project's tabs, open **Site Clock** (it may be under **More**) and click **Add sample project**. It creates Tower 3, a fictional six-storey building, dated relative to today:
    - 3 scheduled activities and 8 RFIs, 5 of them answered;
    - Blocks links from the open RFIs to the work they hold up;
    - the delay event for a held-up slab pour.
