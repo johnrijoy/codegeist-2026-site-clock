@@ -58,7 +58,7 @@ The weekly limit was 81% used on Sat Dec 19 and resets Sun Dec 20 23:30 ACDT. Be
 - Cut unless time is left after Mon QA: G2, 4e, 4f, 4h/4i beyond fixes, golden tests, validator, remove-sample button
 
 ## Judge review 2026-12-22: next cycle (34/50 now, 37 with the video)
-- [x] (2026-12-23) Video made from live screenshots with a narrated problem section (Kokoro voice), public at https://youtu.be/b23X4pXIK9A. Was: record and upload the video (you; cold open on "What waiting costs"; one-click sample on T3D; Rovo letter to Confluence; say Agents + MCP)
+- [x] (2026-12-23) Video made from live screenshots with a narrated problem section (Kokoro voice), public at https://youtu.be/QiPXxq_DU98. Was: record and upload the video (you; cold open on "What waiting costs"; one-click sample on T3D; Rovo letter to Confluence; say Agents + MCP)
 - [x] (2026-12-23) Add the video link to README and the submission draft (me)
 - [ ] Gallery: 4 README screenshots (+ Rovo/Confluence shot) with captions from the draft (you)
 - [ ] Paste submission draft v3, category Specialized Industries, bonuses Agents + MCP, submit by 20:00 ACDT, latest safe 18:30 (you)

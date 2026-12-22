@@ -4,7 +4,7 @@ Site Clock follows a construction RFI from the question, to the work a late answ
 
 Built for Codegeist 2026 (Apps for Specialized Industries). Progress: [`docs/DEVLOG.md`](docs/DEVLOG.md).
 
-**Demo video (4:35):** https://youtu.be/b23X4pXIK9A
+**Demo video (4:35):** https://youtu.be/QiPXxq_DU98
 
 > **Judges, start here.** Install, open any Jira project, click **Site Clock → Add sample project**. In about a minute you see **$24,000 of delay damages at risk**, the **delay notice due in 26 days**, and the RFI that caused it. [Try it](#try-it-judges-about-3-minutes) has the 3-minute tour.
 
