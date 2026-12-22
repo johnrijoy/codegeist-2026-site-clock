@@ -52,7 +52,7 @@ The weekly limit was 81% used on Sat Dec 19 and resets Sun Dec 20 23:30 ACDT. Be
 - [x] Sat: README for judges, MCP guide, video script and submission draft updated for the new screens
 - [x] (2026-12-20) Second-site test on sc-test-2 (production 3.2.0, free Jira + Confluence): install worked on the 2nd try; sample, panels, labels (about 10 s on first load), spec check, JQL all work. Found: new Confluence has no space, so the spec page wasn't saved (fixed: retried when an RFI is opened; message tells the judge to create a space); Site Clock tab sits under More; no Rovo on a free site. README and Devpost Try-it updated.
 - [x] ~~Sun (you): create a second Atlassian site, open the install link, install in Jira (+ Confluence). Check: Site Clock page, Add sample project, panels, Rovo agent (listed once or twice?)
-- [ ] Mon morning (after the reset): switch the dev site to the production install (uninstall development, install production) so the video has no DEV badges; final QA on a fresh project (4k); fix only what breaks
+- [x] (2026-12-22) Mon morning (after the reset): switch the dev site to the production install (uninstall development, install production) so the video has no DEV badges; final QA on a fresh project (4k); fix only what breaks
 - [ ] Mon by 16:00: freeze. Then you record the video on a fresh project (script: event folder research/video-script.md), upload to YouTube (Public or Unlisted)
 - [ ] Tue: gallery images (the 3 README screenshots), paste the submission (research/submission-draft.md), you submit by 20:00 ACDT
 - Cut unless time is left after Mon QA: G2, 4e, 4f, 4h/4i beyond fixes, golden tests, validator, remove-sample button

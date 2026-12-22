@@ -118,3 +118,6 @@ Newest first. Public: what was built, measured and decided. No secrets, costs, a
 - Robustness (4i) reviewed in code; no changes needed.
 - Rovo end to end on one-atlas-gexr (development 5.8.0, same code as production): new starters show; "Draft the delay notice for TW4-12" gave a full notice ending "Based on: TW4-12, TW4-9, TW4-1"; confirm-to-save created the Confluence draft with the letter layout (banner, facts table, letter). The agent is listed twice (Jira and Confluence installs); README now says so.
 - README screenshots re-shot on sc-test-2 (production, dark mode, 1280x800): project page with charts, RFI panel with the reply window bar, delay panel with the notice window bar, spec check.
+
+## 2026-12-22: dev site on the production build
+- one-atlas-gexr: uninstalled the development install (Jira, Confluence) and installed production 3 for both with `forge install -e production`. New project T3D "Tower 3 demo" for the video, left at the first-run screen (Add sample project to be clicked on camera). Rovo lists Site Clock twice, no DEV label.
