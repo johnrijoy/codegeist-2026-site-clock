@@ -10,7 +10,7 @@ Built for Codegeist 2026 (Apps for Specialized Industries). Progress: [`docs/DEV
 |---|---|---|
 | ![Project page: money at risk, Needs action](docs/screenshots/project-page.jpg) | ![RFI panel: status, tracker, held work](docs/screenshots/rfi-panel.jpg) | ![Delay panel: 26 days to give notice](docs/screenshots/delay-panel.jpg) |
 
-**Why not the RFI tool we already use?** RFI tools (Procore, Aconex, Autodesk Build and their AI assistants) track the RFI until it's answered. None of them follow a late answer into the contract: the work it stopped, the notice deadline that starts, and the money at stake each day. Site Clock does that, in Jira, next to the schedule.
+**Why not the RFI tool we already use?** RFI tools (Procore, Aconex, Autodesk Build and their AI assistants) track the RFI until it's answered. None of them follow a late answer into the contract: the work it stopped, the notice deadline that starts, and the money at stake each day. Site Clock does that, in Jira, next to the schedule: for the delivery phase, during construction and before handover, alongside the RFI tool you already use.
 
 ## The problem in one minute
 
@@ -101,7 +101,7 @@ Site Clock tracks dates from the project's settings; it does not give legal advi
 ```bash
 cd app
 npm install
-npm test           # 14 tests: dates, matching, notice clocks, status words (Node's built-in test runner)
+npm test           # 17 tests: dates, matching, notice clocks, spec check, status words (Node's built-in test runner)
 npm run lint
 forge deploy && forge install --upgrade   # needs the Forge CLI and your own developer space
 ```

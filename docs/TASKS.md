@@ -57,6 +57,13 @@ The weekly limit was 81% used on Sat Dec 19 and resets Sun Dec 20 23:30 ACDT. Be
 - [ ] Tue: gallery images (the 3 README screenshots), paste the submission (research/submission-draft.md), you submit by 20:00 ACDT
 - Cut unless time is left after Mon QA: G2, 4e, 4f, 4h/4i beyond fixes, golden tests, validator, remove-sample button
 
+## Judge review 2026-12-22: next cycle (34/50 now, 37 with the video)
+- [ ] Record and upload the video (you; cold open on "What waiting costs"; one-click sample on T3D; Rovo letter to Confluence; say Agents + MCP)
+- [ ] Add the video link to README and the submission draft (me)
+- [ ] Gallery: 4 README screenshots (+ Rovo/Confluence shot) with captions from the draft (you)
+- [ ] Paste submission draft v3, category Specialized Industries, bonuses Agents + MCP, submit by 20:00 ACDT, latest safe 18:30 (you)
+- [ ] After submitting: keep both production installs and the link live to Feb 4; no deploys after Jan 5 without the app.rovo fix
+
 ## Design polish pass (asked 2026-12-20; do Mon Dec 21 morning after the limit resets, before the 16:00 freeze)
 Ranked by what a judge notices first. Re-shoot the README screenshots after it.
 - [x] (2026-12-20) Guided tour tab on the project page ("Start here: tour" with the sample): every feature in one line, where to find it, links to the sample items
