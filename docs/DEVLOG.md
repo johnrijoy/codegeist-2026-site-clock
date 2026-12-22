@@ -3,6 +3,8 @@
 Newest first. Public: what was built, measured and decided. No secrets, costs, account details or private strategy.
 
 ## 2026-12-23 (1 am): Writing pass
+- App: shorter, plainer sentences in the project page's tour and first-run text. Production 3.10.0 (deployed first try; checked on the dev site with a fresh sample: tiles, charts, tour).
+- Demo video re-recorded with one narration fix ("is usually kept in" instead of "lives in", which the voice mispronounced).
 - README: plainer opening and "why not your RFI tool" answer, the Navigant figures in the problem section, and a Limits section (no legal advice, no Procore/Aconex import yet, how the awareness date is chosen, Rovo needed only for the agent).
 - Devpost story rewritten in the first person, with a worked example, a "Who it's for" section, the real problems hit during the build, and the same limits.
 
