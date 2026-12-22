@@ -136,3 +136,4 @@ Newest first. Public: what was built, measured and decided. No secrets, costs, a
 ## 2026-12-23 (late)
 - Removed the location from the sample project ("Tower 3 main works") and the app text; default time zone now UTC. Deployed 3.11.0 to production. 17 tests pass, lint clean.
 - README, DEVLOG and TASKS no longer name a city. Devpost screenshots re-framed with headlines, names blurred.
+- Video re-rendered without the location (v4) and re-uploaded: https://youtu.be/MzPcPDYCnFg (replaces QiPXxq_DU98). Devpost video link updated.
