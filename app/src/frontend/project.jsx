@@ -200,12 +200,12 @@ function Tour({ rows, delays, projectKey }) {
   const d = delays[0];
   const steps = [
     { title: 'Money at risk and what to do next', text: 'The tiles above add up the delay damages at risk. The Needs action tab lists what to do, most urgent first: notices to give, then RFIs to chase.' },
-    { title: 'Reply clock and held-up work', text: 'Every work item labelled "rfi" gets a reply clock in business days. Its side panel (Apps → Site Clock) shows the work it holds up, the slack left and the money per day. The label beside the title shows the state without opening it.', item: held },
-    { title: 'Delay event and its notice deadline', text: 'When an unanswered RFI holds up work past the date it needed the answer, Site Clock opens a delay event: a countdown to the contract notice deadline, the clause, the damages so far, and "Mark notice sent".', item: d },
+    { title: 'Reply clock and held-up work', text: 'Every work item labelled "rfi" gets a reply clock in business days. Its side panel (Apps → Site Clock) shows the work it holds up, the slack left and what each day of delay costs. The label beside the title shows the state, so you don\'t need to open it.', item: held },
+    { title: 'Delay event and its notice deadline', text: 'When an unanswered RFI holds up work past the date it needed the answer, Site Clock opens a delay event. It counts down to the contract notice deadline and shows the clause, the damages so far and a "Mark notice sent" button.', item: d },
     { title: 'Already answered in the spec?', text: 'Site Clock reads the project spec pages in Confluence and quotes the clause that probably answers an open RFI, so the question may not need to go to the designer.', item: spec },
-    { title: 'Asked before?', text: 'A new RFI is matched against earlier ones (wording, spec sections, drawing numbers). The panel shows the earlier answer.', item: dup },
+    { title: 'Asked before?', text: 'Each new RFI is compared with earlier ones, on wording, spec sections and drawing numbers. If it repeats one, the panel shows the earlier answer.', item: dup },
     { title: 'Rovo drafts the notice', text: `Open Rovo, choose the Site Clock agent and ask: "Draft the delay notice for ${d ? d.key : 'the delay event'}". It writes from Site Clock's facts and saves an unpublished Confluence draft for review.`, item: d },
-    { title: 'Search and automate in Jira', text: `The state is searchable with JQL: siteClockState = holding, or siteClockKind = delay AND siteClockNoticeDue <= 30d. Use it in filters, boards and automation. The same four actions are MCP tools for Claude and other AI clients.`, href: `/issues/?jql=${encodeURIComponent(`project = ${projectKey} AND siteClockState = holding`)}`, link: 'Run the search' },
+    { title: 'Search and automate in Jira', text: `The state is searchable with JQL: siteClockState = holding, or siteClockKind = delay AND siteClockNoticeDue <= 30d. Use it in filters, boards and automation. The agent\'s four actions are also MCP tools, so Claude and other AI clients can use them.`, href: `/issues/?jql=${encodeURIComponent(`project = ${projectKey} AND siteClockState = holding`)}`, link: 'Run the search' },
   ];
   return (
     <Stack space="space.150">
@@ -276,8 +276,8 @@ function Log() {
     return (
       <EmptyState
         header="Track RFIs and the delays they cause"
-        description='Site Clock starts a reply clock on every RFI, shows the work each one holds up, and when a late answer holds up work, opens a delay event with the contract notice deadline. Label a work item "rfi" to start, or add the sample project (Tower 3, Adelaide CBD) to see the whole story in one click.'
-        primaryAction={<Button appearance="primary" isDisabled={busy} onClick={() => act('addSampleRfis', (r) => r.note || `Added the sample project: ${r.created} work items. The Start here tab is a 2-minute tour${r.spec ? `, and the spec page "${r.spec.title}" in Confluence.` : '. Confluence has no space yet, so the sample spec page is not there: create a space in Confluence (notice drafts go there too), and the spec page is added when you next open an RFI.'}`)}>Add sample project</Button>}
+        description='Site Clock starts a reply clock on every RFI and shows the work each one holds up. If a late answer stops that work, it opens a delay event with the contract notice deadline. Label a work item "rfi" to start, or add the sample project (Tower 3, Adelaide CBD) to see it all in one click.'
+        primaryAction={<Button appearance="primary" isDisabled={busy} onClick={() => act('addSampleRfis', (r) => r.note || `Added the sample project: ${r.created} work items. The Start here tab is a 2-minute tour${r.spec ? `, and the spec page "${r.spec.title}" in Confluence.` : '. Confluence has no space yet, so the sample spec page isn\'t there. Create a space in Confluence (notice drafts go there too) and the spec page is added the next time you open an RFI.'}`)}>Add sample project</Button>}
       />
     );
   }
