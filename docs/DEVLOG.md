@@ -2,6 +2,16 @@
 
 Newest first. Public: what was built, measured and decided. No secrets, costs, account details or private strategy.
 
+## 2026-12-23 (before the deadline): Submitted and checked
+- Submitted on Devpost (Apps for Specialized Industries; bonus: Best Agents, Rovo). Gallery: 4 framed screenshots with headlines and captions.
+- Final checks: install link, repo, Privacy and Terms, video all load; the same install link on Devpost and in the README (README now links it directly). Old video uploads deleted.
+- Both sites checked on production 3.11.0: project page and delay panel on one-atlas-gexr (T3D), delay panel on sc-test-2 (JT).
+
+## 2026-12-23 (late)
+- Removed the location from the sample project ("Tower 3 main works") and the app text; default time zone now UTC. Deployed 3.11.0 to production. 17 tests pass, lint clean.
+- README, DEVLOG and TASKS no longer name a city. Devpost screenshots re-framed with headlines, names blurred.
+- Video re-rendered without the location (v4) and re-uploaded: https://youtu.be/MzPcPDYCnFg (replaces QiPXxq_DU98). Devpost video link updated.
+
 ## 2026-12-23 (1 am): Writing pass
 - App: shorter, plainer sentences in the project page's tour and first-run text. Production 3.10.0 (deployed first try; checked on the dev site with a fresh sample: tiles, charts, tour).
 - Demo video re-recorded with one narration fix ("is usually kept in" instead of "lives in", which the voice mispronounced).
@@ -132,8 +142,3 @@ Newest first. Public: what was built, measured and decided. No secrets, costs, a
 
 ## 2026-12-22: dev site on the production build
 - one-atlas-gexr: uninstalled the development install (Jira, Confluence) and installed production 3 for both with `forge install -e production`. New project T3D "Tower 3 demo" for the video, left at the first-run screen (Add sample project to be clicked on camera). Rovo lists Site Clock twice, no DEV label.
-
-## 2026-12-23 (late)
-- Removed the location from the sample project ("Tower 3 main works") and the app text; default time zone now UTC. Deployed 3.11.0 to production. 17 tests pass, lint clean.
-- README, DEVLOG and TASKS no longer name a city. Devpost screenshots re-framed with headlines, names blurred.
-- Video re-rendered without the location (v4) and re-uploaded: https://youtu.be/MzPcPDYCnFg (replaces QiPXxq_DU98). Devpost video link updated.
