@@ -276,7 +276,7 @@ function Log() {
     return (
       <EmptyState
         header="Track RFIs and the delays they cause"
-        description='Site Clock starts a reply clock on every RFI and shows the work each one holds up. If a late answer stops that work, it opens a delay event with the contract notice deadline. Label a work item "rfi" to start, or add the sample project (Tower 3, Adelaide CBD) to see it all in one click.'
+        description='Site Clock starts a reply clock on every RFI and shows the work each one holds up. If a late answer stops that work, it opens a delay event with the contract notice deadline. Label a work item "rfi" to start, or add the sample project (Tower 3, a made-up building) to see it all in one click.'
         primaryAction={<Button appearance="primary" isDisabled={busy} onClick={() => act('addSampleRfis', (r) => r.note || `Added the sample project: ${r.created} work items. The Start here tab is a 2-minute tour${r.spec ? `, and the spec page "${r.spec.title}" in Confluence.` : '. Confluence has no space yet, so the sample spec page isn\'t there. Create a space in Confluence (notice drafts go there too) and the spec page is added the next time you open an RFI.'}`)}>Add sample project</Button>}
       />
     );

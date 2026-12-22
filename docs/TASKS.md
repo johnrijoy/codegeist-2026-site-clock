@@ -88,7 +88,7 @@ Ranked by what a judge notices first. Re-shoot the README screenshots after it.
 - [x] (2026-12-19) Polish 4d: delay panel countdown, money line, draft card
 - [x] (2026-12-20) Polish 4e (P2): Confluence notice as a letter (done as D7)
 - [x] (2026-12-20) Polish 4f (P2): starters and "Based on:" keys (done as D8); agent icon not allowed by CLI 14.2 lint
-- [x] (2026-12-19) Polish 4g: one sample story (Tower 3, Adelaide CBD); contract name follows the project
+- [x] (2026-12-19) Polish 4g: one sample story (Tower 3, a made-up six-storey building); contract name follows the project
 - [x] (2026-12-19) Polish 4h: plain error messages (permission, not found, busy, project type); wording pass done with the new screens
 - [x] (2026-12-21) Polish 4i: robustness reviewed in code: no Blocks link shows a hint, permission errors are plain English, a missing Confluence space falls back, team-managed (business) project tested on sc-test-2
 - [ ] Polish 4j: README header and grid; Devpost gallery (3:2, captions); video polish
@@ -102,7 +102,7 @@ Ranked by what a judge notices first. Re-shoot the README screenshots after it.
 - [x] Node 24 runtime (the template's nodejs26.x is rejected by CLI 14.2).
 - [x] "Check now" acts as the clicking user; the daily trigger acts as the app (README says so).
 - [x] (2026-12-21) Confirmed on the dev site and noted in the README Try-it steps: Rovo lists the Site Clock agent twice (not checkable on sc-test-2: no Rovo there) when installed in Jira and Confluence (one per installation). Check whether the production install link behaves the same; mention in the README or the video.
-- [x] (2026-12-19) Sample contract name: "Tower 3 main works, Adelaide CBD" for the sample; real projects default to "Main contract".
+- [x] (2026-12-19) Sample contract name: "Tower 3 main works" for the sample; real projects default to "Main contract".
 - [ ] Optional: CSV import of a Procore/Aconex RFI log ("works alongside") if M4 has time.
 
 ## M4 progress

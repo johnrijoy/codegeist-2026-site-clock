@@ -45,7 +45,7 @@ Newest first. Public: what was built, measured and decided. No secrets, costs, a
 - **MCP** (`rovo:mcp`): the agent's four actions are also MCP tools, for Claude, IDEs and other MCP clients through Atlassian's MCP server.
 - **Project page:** stat tiles led by delay damages at risk so far, a Needs action list (what to do next, in order: notices whose deadline has passed, notices due soonest, RFIs holding up work, overdue RFIs, then RFIs with little slack), a chart of RFIs by state, separate tabs for all RFIs and for delays and notices, and a first-run screen with "Add sample project".
 - **RFI panel:** a status line, a tracker (raised, reply due, work needs it, notice), one primary button, a confirm dialog and tooltips on the jargon. **Delay panel:** a countdown in days, the money line, what happened, and a notice-draft card.
-- **Own icon**, and one sample story: Tower 3, Adelaide CBD.
+- **Own icon**, and one sample story: Tower 3, a made-up six-storey building.
 - **Tested** on the dev site with a fresh project (TW3): sample added, the tiles show $24,000 at risk, Needs action lists the delay notice then the RFI to chase, the lozenges show on the RFI and the delay event, the JQL searches return the right items. 14 unit tests pass (4 new for the status words and the Needs action order).
 - **Deploys:** development 4.7.0 and production 2.2.0. Forge deploys failed at random ("Agent not allowed", "errors in the app code") with an unchanged manifest and passed on a retry. Lint warns that `app.rovo` will be required for `rovo:mcp` from 5 Jan 2027, but CLI 14.2 rejects that field today.
 
@@ -132,3 +132,7 @@ Newest first. Public: what was built, measured and decided. No secrets, costs, a
 
 ## 2026-12-22: dev site on the production build
 - one-atlas-gexr: uninstalled the development install (Jira, Confluence) and installed production 3 for both with `forge install -e production`. New project T3D "Tower 3 demo" for the video, left at the first-run screen (Add sample project to be clicked on camera). Rovo lists Site Clock twice, no DEV label.
+
+## 2026-12-23 (late)
+- Removed the location from the sample project ("Tower 3 main works") and the app text; default time zone now UTC. Deployed 3.11.0 to production. 17 tests pass, lint clean.
+- README, DEVLOG and TASKS no longer name a city. Devpost screenshots re-framed with headlines, names blurred.

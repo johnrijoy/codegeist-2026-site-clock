@@ -387,7 +387,7 @@ const App = () => {
       <Text>Mark this work item as an RFI to check it against earlier RFIs and start its reply clock, or add a sample project to see the whole story.</Text>
       <Inline space="space.100" shouldWrap>
         <Button appearance="primary" isDisabled={busy} onClick={() => act('markAsRfi')}>Mark as RFI</Button>
-        <Button isDisabled={busy} onClick={() => act('addSampleRfis', (r) => r.note || `Added the sample project (Tower 3, Adelaide CBD) to ${data.projectKey}: ${r.created} work items${r.opened?.length ? `, including delay event ${r.opened.join(', ')}` : ''}. Open Site Clock in the project sidebar to see it.`)}>
+        <Button isDisabled={busy} onClick={() => act('addSampleRfis', (r) => r.note || `Added the sample project (Tower 3, a made-up building) to ${data.projectKey}: ${r.created} work items${r.opened?.length ? `, including delay event ${r.opened.join(', ')}` : ''}. Open Site Clock in the project sidebar to see it.`)}>
           Add sample project
         </Button>
         {busy && <Spinner size="small" label="Working" />}

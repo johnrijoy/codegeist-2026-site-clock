@@ -29,9 +29,10 @@ export const DEFAULT_SETTINGS = {
   damagesPerDay: 0,
   // Confluence space key where Rovo saves delay-notice drafts (blank = the first space you can write to).
   noticeSpaceKey: '',
-  // Public holidays skipped by the reply clock (South Australia, over the build period).
+  // Public holidays skipped by the reply clock (over the build period; edit to match your region).
   holidays: ['2026-12-25', '2026-12-28', '2027-01-01', '2027-01-26', '2027-03-08', '2027-03-26', '2027-03-29', '2027-04-05'],
-  timeZone: 'Australia/Adelaide',
+  // Time zone used to work out "today". UTC, so no site is favoured.
+  timeZone: 'UTC',
   // Business days of slack below which a held activity is shown as at risk.
   slackWarnDays: 2,
 };

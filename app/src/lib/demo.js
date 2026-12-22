@@ -1,7 +1,7 @@
 /**
  * Site Clock: the sample project used by the "Add sample RFIs" button.
  *
- * A fictional six-storey mixed-use building, "Tower 3, Adelaide CBD", under its main works contract (AS 4000). References follow real conventions (MasterFormat spec
+ * A fictional six-storey mixed-use building, "Tower 3", under its main works contract (AS 4000). References follow real conventions (MasterFormat spec
  * sections, discipline-prefixed drawing numbers) so a construction reader recognises them; every project detail is
  * invented. Dates are relative to the day the sample is added (in business days), so the demo always shows:
  * - five answered RFIs,
@@ -24,7 +24,7 @@ export const SAMPLE_DAMAGES_PER_DAY = 12000;
 export const SAMPLE_LABEL = 'site-clock-sample';
 
 /** The sample's contract name (set on a project that has no saved settings yet). */
-export const SAMPLE_CONTRACT = 'Tower 3 main works, Adelaide CBD';
+export const SAMPLE_CONTRACT = 'Tower 3 main works';
 
 /** Scheduled work the RFIs hold up. `neededBy` is business days from today. */
 export const SAMPLE_ACTIVITIES = [
